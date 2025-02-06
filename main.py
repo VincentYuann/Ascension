@@ -39,3 +39,5 @@ while running:
 
 pygame.quit()
 sys.exit()
+
+# gravity effect
