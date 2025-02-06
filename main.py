@@ -1,17 +1,24 @@
-import tkinter
+import pygame
+import sys
+pygame.init()
 
-main = tkinter.Tk()
-
-# makes canvas for the first map
-hellMap = tkinter.Canvas(main, bg = "white", height = 800, width = 600)
+# creates screen
+screen = pygame.display.set_mode((600,800))
+pygame.display.set_caption('Ascension')
+screen.fill((255,255,255))
 
 # character
-character = hellMap.create_rectangle(350, 725, 300, 775, fill="red")
+color = (0,0,0)
+# pygame.Rect(start_x, start_y, width, height)  
+pygame.draw.rect(screen, color, pygame.Rect(275, 700, 50, 50))
 
-# allows it to be displayed on window
-hellMap.pack()
-<<<<<<< HEAD
-main.mainloop()
-=======
-main.mainloop()
->>>>>>> 7c31fed (test)
+pygame.display.flip()
+
+running = True
+while running:
+    for event  in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+pygame.quit()
+sys.exit()
