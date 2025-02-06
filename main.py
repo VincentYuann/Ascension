@@ -1,4 +1,6 @@
 import tkinter
+import math
+import pygame
 
 main = tkinter.Tk()
 
