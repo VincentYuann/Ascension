@@ -5,17 +5,18 @@ import sys
 pygame.init()
 
 # creates screen
-home = pygame.display.set_mode((600,800))
-pygame.display.set_caption('Ascension')
+display = pygame.display
+screen = display.display.set_mode((600,800))
+caption = display.set_caption('Ascension')
 home.fill((255,255,255))
 
 # character
 color = (0,0,0)
+
 # pygame.Rect(start_x, start_y, width, height)  
 character = pygame.draw.rect(screen, color, pygame.Rect(275, 700, 50, 50))
 pygame.draw.rect(home, color, pygame.Rect(275, 700, 50, 50))
-
-pygame.display.flip()
+display.flip()
 
 # set the game loop
 running = True
