@@ -10,7 +10,7 @@ screen.fill((255,255,255))
 # character
 color = (0,0,0)
 # pygame.Rect(start_x, start_y, width, height)  
-pygame.draw.rect(screen, color, pygame.Rect(275, 700, 50, 50))
+character = pygame.draw.rect(screen, color, pygame.Rect(275, 700, 50, 50))
 
 pygame.display.flip()
 
