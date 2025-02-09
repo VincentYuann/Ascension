@@ -35,9 +35,10 @@ def eventHandler():
     
     global running, jumpingPower, jumping, velY
     
-    # closes the window when pressed x
+    # detects which events are occuring
     for event in pygame.event.get():
         
+        # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
         
@@ -82,7 +83,6 @@ def verticalMove():
             velY -= accelY
         if velY <= 0: # gravity is turned on when character stops moving up
             jumping = False
-    
     # gravity
     elif y + height < HEIGHT:
         velY += accelY
