@@ -14,13 +14,15 @@ velX, velY, accelY = 5, 1, .02 # horizontal and vertical speed
 width, height = 2239/10, 1468/10 # size of character
 color = (0,0,0) #character color
 
-# pygame.Rect(start_x, start_y, width, height)  
-character = pygame.draw.rect(screen, color, pygame.Rect(x, y, width, height))
-cookie = pygame.image.load("images/cookie.jpg")
-resizedCookie = pygame.transform.scale(cookie, (width, height))
-
 # fps setting
 clock = pygame.time.Clock()
+
+# block character: pygame.Rect(start_x, start_y, width, height)  
+character = pygame.draw.rect(screen, color, pygame.Rect(x, y, width, height))
+
+# image character
+cookie = pygame.image.load("images/cookie.jpg")
+resizedCookie = pygame.transform.scale(cookie, (width, height))
 
 #---------------------------------------------------------------------------------------------
 running = True
@@ -44,13 +46,13 @@ while running:
         y += fall
     else:
         velY = 1
-        y = HEIGHT - height # y coord equal to the top of the character position
+        y = HEIGHT - height # y coord equals to the top edge of the character box
   
     # clear screen and redraw character at new position
-    screen.fill("White")  # wipe screen
-    screen.blit(resizedCookie, (x, y))  # prints character
+    screen.fill("White")  # painting a new layer of screen
+    screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
     
-    clock.tick(120) # controls movement on a set fps(90)
+    clock.tick(120) # controls movement on a set fps
     pygame.display.update()  # show updated screen
 
 #----------------------------------------------------------------------------------------------
