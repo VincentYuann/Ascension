@@ -10,7 +10,7 @@ screen.fill((255,255,255))
 
 # character settings
 x, y = 500, 100 # initial position
-velX, velY, accelY = 4, 1, .008 # horizontal and vertical speed
+velX, velY, accelY = 5, 1, .02 # horizontal and vertical speed
 width, height = 2239/10, 1468/10 # size of character
 color = (0,0,0) #character color
 
@@ -38,11 +38,13 @@ while running:
         x += velX
     
     # gravity
-    if y + velY <= HEIGHT:
+    if y + height < HEIGHT:
         velY += accelY
-        y += velY
-    else: 
-        y = 100
+        fall = velY
+        y += fall
+    else:
+        velY = 1
+        y = HEIGHT - height # y coord equal to the top of the character position
   
     # clear screen and redraw character at new position
     screen.fill("White")  # wipe screen
