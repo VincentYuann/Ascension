@@ -73,12 +73,12 @@ def verticalMove():
     # continuously charges jumping power when space is held
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
-        jumpingPower += 0
+        jumpingPower += 0.05
         
     # turns off gravity while jumping
     if jumping == True:
-        y -= velY	# gradually slows the jump
-        if velY > 0:
+        y -= velY 
+        if velY > 0: # gradually slows the jump
             velY -= accelY
         if velY <= 0: # gravity is turned on when character stops moving up
             jumping = False
@@ -95,15 +95,15 @@ def verticalMove():
 
 #---------------------------------------------------------------------------------------------
 while running:
-    
+        
     eventHandler()
     horizontalMove()
     verticalMove()
-    
+        
     # clear screen and redraw character at new position
     screen.fill("White")  # painting a new layer of screen
     screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
-    
+        
     clock.tick(120) # controls movement on a set fps
     pygame.display.update()  # show updated screen
 
