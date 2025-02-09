@@ -45,7 +45,7 @@ def eventHandler():
         # starts the jump charging when space is pressed
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE and jumping == False:
-                jumpingPower = 10
+                jumpingPower = 5
                 
         # jumps when space is released
         if event.type == pygame.KEYUP and jumping == False:
@@ -74,7 +74,8 @@ def verticalMove():
     # continuously charges jumping power when space is held
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
-        jumpingPower += 0.05
+        if jumpingPower < 10:
+            jumpingPower += 0.05
         
     # turns off gravity while jumping
     if jumping == True:
