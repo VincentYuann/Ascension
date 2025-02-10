@@ -30,17 +30,24 @@ character = pygame.draw.rect(screen, color, pygame.Rect(x, y, width, height))
 cookie = pygame.image.load("images/cookie.jpg")
 resizedCookie = pygame.transform.scale(cookie, (width, height))
 
+<<<<<<< HEAD
 # handles events (pressing and releasing keys)
 def eventHandler():
     
     global running, jumpingPower, jumping, velY
     
     # detects which events are occuring
+=======
+running = True
+
+def move():
+>>>>>>> fd12e74 (a)
     for event in pygame.event.get():
         
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
+<<<<<<< HEAD
         
         # starts the jump charging when space is pressed
         if event.type == pygame.KEYDOWN:
@@ -109,6 +116,22 @@ while running:
     pygame.display.update()  # show updated screen
 
 #----------------------------------------------------------------------------------------------
+=======
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_a] and x > 0: # move left, decrease x
+            x -= vel
+        if keys[pygame.K_d] and x < WIDTH - width: # move right, increase x
+            x += vel
+        # clear screen and redraw character at new position
+        screen.fill((255, 255, 255))  # wipe screen
+        pygame.draw.rect(screen, (0, 0, 0), (x, y, width, height))  # draw character
+        pygame.display.update()  # show updated screen
+
+while running:
+    pygame.time.delay(15)
+    move()
+    
+>>>>>>> fd12e74 (a)
 pygame.quit()
 sys.exit()
 
