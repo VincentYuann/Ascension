@@ -60,9 +60,9 @@ def horizontalMove():
     
     # player input events
     keys = pygame.key.get_pressed()
-    if keys[pygame.K_a] or keys[pygame.K_LEFT] and x > 0: # move left, decrease x
+    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # move left, decrease x
         x -= velX
-    if keys[pygame.K_d] or keys[pygame.K_RIGHT] and x < WIDTH - width: # move right, increase x
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < WIDTH - width: # move right, increase x
         x += velX
 
 # applies jumping and creates gravity
