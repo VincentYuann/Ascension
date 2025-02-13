@@ -23,9 +23,6 @@ jumpingPower = 0
 # fps setting
 clock = pygame.time.Clock()
 
-# block character: pygame.Rect(start_x, start_y, width, height)  
-character = pygame.draw.rect(screen, color, pygame.Rect(x, y, width, height))
-
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
 resizedCookie = pygame.transform.scale(cookie, (width, height))
