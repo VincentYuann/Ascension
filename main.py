@@ -10,8 +10,8 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Ascension')
 screen.fill((255,255,255))
 
-# character settings
-width, height = 2239/10, 1468/10 # size of character
+# character setting
+width, height = 2239/25, 1468/25 # size of character
 x, y = 400, HEIGHT - height # initial position
 velX, velY, accelY = 5, 1, .1 # horizontal and vertical speed
 color = (0,0,0) #character color
