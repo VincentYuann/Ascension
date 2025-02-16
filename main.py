@@ -208,7 +208,7 @@ while running:
     drawMovingObs()
     
     clock.tick(120) # controls movement on a set fps
-    pygame.display.update() # show updated screen
+    pygame.display.update() # show updated
 
 #----------------------------------------------------------------------------------------------
 pygame.quit()
