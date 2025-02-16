@@ -5,14 +5,14 @@ pygame.init()
 running = True
 
 # screen settings
-WIDTH, HEIGHT = 600, 800
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Ascension')
+CANVAS_WIDTH, CANVAS_HEIGHT = 600, 800
+screen = pygame.display.set_mode((CANVAS_WIDTH, CANVAS_HEIGHT))
 screen.fill((255, 255, 255))
 
 # character setting
-width, height = 2239 / 25, 1468 / 25  # size of character
-x, y = 400, HEIGHT - height  # initial position
+char_width, char_height = 2239 / 25, 1468 / 25  # size of character
+x, y = 400, CANVAS_HEIGHT - char_height  # initial position
 velX, velY, accelY = 5, 1, 0.1  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
@@ -30,8 +30,12 @@ clock = pygame.time.Clock()
 
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
-resizedCookie = pygame.transform.scale(cookie, (width, height))
+resizedCookie = pygame.transform.scale(cookie, (char_width, char_height))
 
+def slippingObsatcle():
+    pass
+
+#-------------------------------------------------------------------------------------------------
 # handles events (pressing and releasing keys)
 def eventHandler():
     global running, jumpingPower, jumping, velY
@@ -61,7 +65,7 @@ def horizontalMove():
     keys = pygame.key.get_pressed()
     if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # move left, decrease x
         x -= velX
-    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < WIDTH - width: # move right, increase x
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < CANVAS_WIDTH - char_width: # move right, increase x
         x += velX
 
 # applies jumping and gravity
@@ -81,19 +85,21 @@ def verticalMove():
             velY -= accelY
         if velY <= 0: # gravity is turned on when character stops moving up
             jumping = False
+    
     # gravity
-    elif y + height < HEIGHT:
+    elif y + char_height < CANVAS_HEIGHT:
         velY += accelY
         y += velY
     else:
         velY = 1
-        y = HEIGHT - height # y coord equals to the top edge of the character box
+        y = CANVAS_HEIGHT - char_height # y coord equals to the top edge of the character box
 
 #---------------------------------------------------------------------------------------------
 while running:
     eventHandler()
     horizontalMove()
     verticalMove()
+    slippingObsatcle()
 
     # clear screen and redraw character at new position
     screen.fill((255, 255, 255))  
