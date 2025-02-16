@@ -2,13 +2,13 @@ import pygame
 import sys
 pygame.init()
 
-running = True
-
 # screen settings
 pygame.display.set_caption('Ascension')
 CANVAS_WIDTH, CANVAS_HEIGHT = 600, 800
 screen = pygame.display.set_mode((CANVAS_WIDTH, CANVAS_HEIGHT))
 screen.fill((255, 255, 255))
+
+# ---------------------------------------------------------------------- CHARACTER VARIABLES
 
 # character setting
 char_width, char_height = 2239 / 25, 1468 / 25  # size of character
@@ -25,17 +25,15 @@ floor = (0, 0, 0) # color of the floor
 jumping = False
 jumpingPower = 0
 
-# fps setting
-clock = pygame.time.Clock()
-
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
 resizedCookie = pygame.transform.scale(cookie, (char_width, char_height))
 
+# ---------------------------------------------------------------------- CHARACTER MECHANICS
+
 def slippingObsatcle():
     pass
 
-#-------------------------------------------------------------------------------------------------
 # handles events (pressing and releasing keys)
 def eventHandler():
     global running, jumpingPower, jumping, velY
@@ -94,18 +92,121 @@ def verticalMove():
         velY = 1
         y = CANVAS_HEIGHT - char_height # y coord equals to the top edge of the character box
 
-#---------------------------------------------------------------------------------------------
-while running:
-    eventHandler()
-    horizontalMove()
-    verticalMove()
-    slippingObsatcle()
+#---------------------------------------------------------------------------------- OBSTACLES
 
+# list storing moving obstacles
+movingObsList = []
+
+class movingObs:
+    
+    # creates varables based on arguments
+    def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY):
+        self.height = height
+        self.width = width
+        self.speed = speed
+        self.initialX = initialX
+        self.initialY = initialY
+        self.color = color
+        self.finalX = finalX
+        self.finalY = finalY
+        self.x = initialX
+        self.y = initialY
+        
+        if initialX > finalX:
+            self.moveLeft = True
+        else:
+            self.moveLeft = False
+    
+    # draws the rectangle and its movement
+    def draw(self):
+        
+        # draws rectangle
+        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        
+        if self.initialX > self.finalX:
+            
+            if self.moveLeft == True:
+                
+                # moves left if current position is to the right of final position
+                if self.x > self.finalX:
+                    self.x -= self.speed
+                else:
+                    self.moveLeft = False      
+            else:
+                # moves right if current position is to the left of final position
+                if self.x < self.initialX:
+                    self.x += self.speed
+                else:
+                    self.moveLeft = True
+                    
+        else:
+            
+            if self.moveLeft == False:
+                
+                # moves right if current position is to the left of final position
+                if self.x < self.finalX:
+                    self.x += self.speed
+                else:
+                    self.moveLeft = True      
+            else:
+                
+                # moves left if current position is to the right of final position
+                if self.x > self.initialX:
+                    self.x -= self.speed
+                else:
+                    self.moveLeft = False
+                    
+# stores and adds moving obstacles to movingObsList
+def storeMovingObs():
+    
+    global movingObsList
+    
+    # make obstacles with the following arguments:
+    # (initialX, initialY, width, height, color, speed, finalX, finalY)
+    
+    obs1 = movingObs(200,300,50,50,"red", 1, 0, 200)
+    obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    
+    # be sure to add the obs to this list
+    addToMovingObsList = [obs1, obs2]
+    
+    for obs in addToMovingObsList:
+        movingObsList.append(obs)
+
+# draws all moving obstacles stored in movingObsList
+def drawMovingObs():
+    
+    global movingObsList
+    
+    for obs in movingObsList:
+        # calls draw() function in movingObs class
+        obs.draw()
+
+
+# --------------------------------------------------------------------- INITIAL FUNCTION CALLS
+
+storeMovingObs()
+
+# fps setting
+clock = pygame.time.Clock()
+
+# ---------------------------------------------------------------------------------- GAME LOOP
+
+running = True
+
+while running:
+    
     # clear screen and redraw character at new position
     screen.fill((255, 255, 255))  
     pygame.draw.rect(screen, floor, (floor_x, floor_y, rect_width, rect_height))  
     screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
-
+    
+    eventHandler()
+    horizontalMove()
+    verticalMove()
+    slippingObsatcle()
+    drawMovingObs()
+    
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated screen
 
