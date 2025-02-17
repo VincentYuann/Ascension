@@ -119,7 +119,7 @@ def verticalMove(deltaTime):
         
 # collision detection for landing on a platform
 def checkFallingCollision():
-    global y, velY, falling, accelY
+    global y, velY, falling
     
     for obstacle in staticObsList:
         if obstacle.y < y + charHeight < obstacle.y + obstacle.height and x + charWidth > obstacle.x and x < obstacle.x + obstacle.width:
@@ -313,7 +313,7 @@ while running:
     verticalMove(changeInTime)
     slippingObsatcle()
     drawObs()
-    # checkFallingCollision()
+    checkFallingCollision()
     
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated
