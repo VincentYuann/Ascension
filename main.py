@@ -3,8 +3,8 @@ pygame.init()
 
 # screen settings
 pygame.display.set_caption('Ascension')
-canvasWidth, canvasHeight = 600, 800
-screen = pygame.display.set_mode((canvasWidth, canvasHeight))
+CANVAS_WIDTH, CANVAS_HEIGHT = 600, 800
+screen = pygame.display.set_mode((CANVAS_WIDTH, CANVAS_HEIGHT))
 screen.fill((255, 255, 255))
 
 # fps setting
@@ -12,7 +12,6 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
-<<<<<<< HEAD
 char_width, char_height = 2239/25, 1468/25  # size of character
 x, y = 400, CANVAS_HEIGHT - char_height  # initial position
 velX, velY, accelY, friction = 3, .8, 0.09, .03  # horizontal and vertical speed
@@ -22,11 +21,6 @@ color = (0, 0, 0)  # character color
 floor_x, floor_y = 0, 760
 rect_width, rect_height = 600, 40
 floor = (0, 0, 0) # color of the floor 
-=======
-charWidth, charHeight = 2239 / 25, 1468 / 25  # size of character
-x, y = 400, 600  # initial position
-velX, velY, accelY = 5, 1, 0.1  # horizontal and vertical speed
->>>>>>> bedcb3c9a48245c8ba2648e8cb23e23c31626dd4
 
 # jump settings
 jumping = False
@@ -34,7 +28,7 @@ jumpingPower = 0
 
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
-resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
+resizedCookie = pygame.transform.scale(cookie, (char_width, char_height))
 
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
@@ -66,7 +60,7 @@ def horizontalMove():
     keys = pygame.key.get_pressed()
     if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # move left, decrease x
         x -= velX
-    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # move right, increase x
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < CANVAS_WIDTH - char_width: # move right, increase x
         x += velX
 
 # applies jumping and gravity
@@ -88,21 +82,12 @@ def verticalMove():
             jumping = False
     
     # gravity
-<<<<<<< HEAD
     elif y + char_height + rect_height < CANVAS_HEIGHT:
         velY += accelY
         y += velY
     else:
         velY = .8
         y = CANVAS_HEIGHT - char_height - rect_height # y coord equals to the top edge of the character box
-=======
-    elif y + charHeight < canvasHeight:
-        velY += accelY
-        y += velY
-    else:
-        velY = 1
-        y = canvasHeight - charHeight # y coord equals to the top edge of the character box
->>>>>>> bedcb3c9a48245c8ba2648e8cb23e23c31626dd4
 
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
@@ -262,33 +247,20 @@ storeStaticObs()
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
-    slippingObsatcle()
 
     # clear screen and redraw character at new position
-<<<<<<< HEAD
     screen.fill((255, 255, 255))  
     pygame.draw.rect(screen, floor, (floor_x, floor_y, rect_width, rect_height))
-    slippingObsatcle()
-=======
-    screen.fill((255, 255, 255))
->>>>>>> bedcb3c9a48245c8ba2648e8cb23e23c31626dd4
     screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
 
     eventHandler()
     horizontalMove()
     verticalMove()
-<<<<<<< HEAD
-    drawMovingObs()
-
-    clock.tick(120) # controls movement on a set fps
-    pygame.display.flip() # show updated screen
-=======
     slippingObsatcle()
     drawObs()
     
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated
->>>>>>> bedcb3c9a48245c8ba2648e8cb23e23c31626dd4
 
 #----------------------------------------------------------------------------------------------
 pygame.quit()
