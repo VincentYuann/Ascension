@@ -3,8 +3,8 @@ pygame.init()
 
 # screen settings
 pygame.display.set_caption('Ascension')
-CANVAS_WIDTH, CANVAS_HEIGHT = 600, 800
-screen = pygame.display.set_mode((CANVAS_WIDTH, CANVAS_HEIGHT))
+canvasWidth, canvasHeight = 600, 800
+screen = pygame.display.set_mode((canvasWidth, canvasHeight))
 screen.fill((255, 255, 255))
 
 # fps setting
@@ -12,8 +12,8 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
-char_width, char_height = 2239/25, 1468/25  # size of character
-x, y = 400, CANVAS_HEIGHT - char_height  # initial position
+charWidth, charHeight = 2239/25, 1468/25  # size of character
+x, y = 400, canvasHeight - charHeight  # initial position
 velX, velY, accelY, friction = 3, .8, 0.09, .03  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
@@ -28,7 +28,7 @@ jumpingPower = 0
 
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
-resizedCookie = pygame.transform.scale(cookie, (char_width, char_height))
+resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
 
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
@@ -60,12 +60,12 @@ def horizontalMove():
     keys = pygame.key.get_pressed()
     if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # move left, decrease x
         x -= velX
-    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < CANVAS_WIDTH - char_width: # move right, increase x
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # move right, increase x
         x += velX
 
 # applies jumping and gravity
 def verticalMove():
-    global jumpingPower, jumping, velY, accelY, char_height, CANVAS_HEIGHT, y
+    global jumpingPower, jumping, velY, accelY, charHeight, canvasHeight, y
 
     # continuously charges jumping power when space is heldd
     keys = pygame.key.get_pressed()
@@ -82,12 +82,12 @@ def verticalMove():
             jumping = False
     
     # gravity
-    elif y + char_height + rect_height < CANVAS_HEIGHT:
+    elif y + charHeight + rect_height < canvasHeight:
         velY += accelY
         y += velY
     else:
         velY = .8
-        y = CANVAS_HEIGHT - char_height - rect_height # y coord equals to the top edge of the character box
+        y = canvasHeight - charHeight - rect_height # y coord equals to the top edge of the character box
 
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
@@ -228,15 +228,15 @@ def slippingObsatcle():
     
     slow = friction
     # character stays on the platform and slips when pressed a or d
-    if (x + char_width >= 100 and x <= 300 ) and (y + char_height >= 550 and y - char_width <= 525) and jumping == False:
+    if (x + charWidth >= 100 and x <= 300 ) and (y + charHeight >= 550 and y - charWidth <= 525) and jumping == False:
         y = 500
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE]: # allows the player to jump instead of sticking on the platform
+        if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
             eventHandler()
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
             slow = friction + .005
             x -= 2*velX + slow
-        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < CANVAS_WIDTH - char_width: # player moves super fast to the right
+        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
             slow = friction + .005
             x += 2*velX - slow
 
