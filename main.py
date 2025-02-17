@@ -12,6 +12,7 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
+<<<<<<< HEAD
 charWidth, charHeight = 2239/25, 1468/25  # size of character
 x, y = 400.0, 600.0  # initial position
 velX, velY, accelY, friction = 4, 5, .3, .03  # horizontal and vertical speed
@@ -21,6 +22,11 @@ color = (0, 0, 0)  # character color
 floor_x, floor_y = 0, 760
 rect_width, rect_height = 600, 40
 floor = (0, 0, 0) # color of the floor 
+=======
+charWidth, charHeight = 2239 / 25, 1468 / 25  # size of character
+x, y = 400.0, 600.0  # initial position
+velX, velY, accelY = 5, 5, .3  # horizontal and vertical speed
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
 
 # jump settings
 jumping = False
@@ -80,6 +86,10 @@ def horizontalMove():
             x -= velX
         if holdingRight and x < canvasWidth - charWidth:  
             x += velX
+<<<<<<< HEAD
+=======
+    
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
 
 # applies jumping and gravity
 def verticalMove(deltaTime):
@@ -119,7 +129,11 @@ def verticalMove(deltaTime):
         
 # collision detection for landing on a platform
 def checkFallingCollision():
+<<<<<<< HEAD
     global y, velY, falling
+=======
+    global y, velY, falling, accelY
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
     
     for obstacle in staticObsList:
         if obstacle.y < y + charHeight < obstacle.y + obstacle.height and x + charWidth > obstacle.x and x < obstacle.x + obstacle.width:
@@ -130,6 +144,17 @@ def checkFallingCollision():
 
 def checkHeadCollision():
     pass
+<<<<<<< HEAD
+=======
+
+def checkHorizontalCollision(newX, newY):
+    for obstacle in staticObsList:
+        if obstacle.x < newX + charWidth and newX < obstacle.x + obstacle.width:
+            if obstacle.y < newY + charHeight and newY < obstacle.y + obstacle.height:
+                return True  # collision detected
+    return False
+
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
 
 def checkHorizontalCollision(newX, newY):
     for obstacle in staticObsList:
@@ -295,6 +320,10 @@ storeMovingObs()
 storeStaticObs()
 
 # ---------------------------------------------------------------------------------- GAME LOOP
+<<<<<<< HEAD
+=======
+
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
 previousTime = pygame.time.get_ticks()
 running = True
 while running:
@@ -302,7 +331,11 @@ while running:
     currentTime = pygame.time.get_ticks()
     changeInTime = (currentTime - previousTime) / 16.67  # Normalize based on 60 FPS
     previousTime = currentTime
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
     # clear screen and redraw character at new position
     screen.fill((255, 255, 255))  
     pygame.draw.rect(screen, floor, (floor_x, floor_y, rect_width, rect_height))
@@ -313,7 +346,11 @@ while running:
     verticalMove(changeInTime)
     slippingObsatcle()
     drawObs()
+<<<<<<< HEAD
     checkFallingCollision()
+=======
+    # checkFallingCollision()
+>>>>>>> 80087a4 (movement mechanics is similar to jump king, collisions need work)
     
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated
