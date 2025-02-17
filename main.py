@@ -228,10 +228,17 @@ def storeStaticObs() :
     # (x, y, width, height, color)
     
     floor = staticObs(0,760,600,40,"black")
-    obs1 = staticObs(500,500,30,5,"red")    
+    obs1 = staticObs(500,500,30,10,"black")
+    obs2 = staticObs(678,300,50,10,"black")    
+    obs3 = staticObs(300,275,90,10,"black")
+    obs4 = staticObs(320,440,85,10,"black")
+    obs5 = staticObs(100,184,25,10,"black")    
+    obs6 = staticObs(150,382,45,10,"black")    
+    obs7 = staticObs(375,153,20,10,"black")    
+
     
     # be sure to add the obs to this list
-    addToStaticObsList = [floor, obs1]
+    addToStaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
     
     for obs in addToStaticObsList:
         staticObsList.append(obs)
