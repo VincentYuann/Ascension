@@ -14,7 +14,7 @@ clock = pygame.time.Clock()
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
 x, y = 400.0, 600.0  # initial position
-velX, velY, accelY, friction = 4, 5, .3, .03  # horizontal and vertical speed
+velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
 # floor
@@ -280,7 +280,7 @@ def slippingObsatcle():
     global x, y, velY, jumping, friction       
     rectX, rectH = 100, 550 # initial position
     rect = pygame.Surface((200, 15)) # size 50x50
-    rect.fill((0,0,0)) # color black
+    rect.fill("green") # color black
     
     # print platform
     screen.blit(rect, (rectX, rectH))
@@ -293,11 +293,11 @@ def slippingObsatcle():
         if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
             eventHandler()
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
-            slow = friction + .005
-            x -= 2*velX + slow
+            slow = slow + (friction + .1)
+            x -= 3*velX + slow
         if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
-            slow = friction + .005
-            x += 2*velX - slow
+            slow = slow + (friction + .1)
+            x += 3*velX - slow
 
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeMovingObs()
