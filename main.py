@@ -91,7 +91,6 @@ def verticalMove(deltaTime):
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE] and not falling:
         charging = True
-        print(jumpingPower)
         if jumpingPower < 14:
             jumpingPower += .3 * deltaTime # scale jump charge with time
     
