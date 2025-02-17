@@ -182,25 +182,25 @@ def drawMovingObs():
 def slippingObsatcle():
     global x, y, velY, jumping, friction       
     rectX, rectH = 100, 550 # initial position
-    rect = pygame.Surface((300, 15)) # size 50x50
-    rect.fill((0,0,0)) 
+    rect = pygame.Surface((200, 15)) # size 50x50
+    rect.fill((0,0,0)) # color black
     
     # print platform
     screen.blit(rect, (rectX, rectH))
     
     slow = friction
-    # slip
-    if (x + char_width >= 100 and x <= 400 ) and (y + char_height >= 550 and y - char_width <= 525) and jumping == False:
+    # character stays on the platform and slips when pressed a or d
+    if (x + char_width >= 100 and x <= 300 ) and (y + char_height >= 550 and y - char_width <= 525) and jumping == False:
         y = 500
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE]:
-            jumping = True
-        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: 
+        if keys[pygame.K_SPACE]: # allows the player to jump instead of sticking on the platform
+            eventHandler()
+        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
             slow = friction + .005
-            x -= 1.5*velX + slow
-        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < CANVAS_WIDTH - char_width: 
+            x -= 2*velX + slow
+        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < CANVAS_WIDTH - char_width: # player moves super fast to the right
             slow = friction + .005
-            x += 1.5*velX - slow
+            x += 2*velX - slow
 
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeMovingObs()
