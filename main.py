@@ -36,24 +36,26 @@ resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global running, jumpingPower, jumping, velY
+    global running, jumpingPower, jumping, velY, falling
 
     # detects which events are occuring
     for event in pygame.event.get():
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
-
-        # starts the jump charging when space is pressed
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE and not jumping:
-                jumpingPower = 2
-   
-        # jumps when space is released
-        if event.type == pygame.KEYUP and jumping == False:
-            if event.key == pygame.K_SPACE:
-                jumping = True
-                velY  = jumpingPower
+         
+        if falling == False: 
+            # starts the jump charging when space is pressed
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE and not jumping:
+                    jumpingPower = 3
+       
+            # jumps when space is released
+            if event.type == pygame.KEYUP and not jumping:
+                if event.key == pygame.K_SPACE:
+                    jumping = True
+                    velY  = jumpingPower
+                    jumpingPower = 3
 
 # left and right character movement
 def horizontalMove():
@@ -87,31 +89,33 @@ def verticalMove(deltaTime):
 
     # continuously charges jumping power when space is heldd
     keys = pygame.key.get_pressed()
-    if keys[pygame.K_SPACE]:
+    if keys[pygame.K_SPACE] and not falling:
         charging = True
+        print(jumpingPower)
         if jumpingPower < 14:
             jumpingPower += .3 * deltaTime # scale jump charge with time
     
     # automatically perform jump when fully charged
-    if jumpingPower >= 14 and not jumping and not falling:
+    if jumpingPower >= 14 and not falling:
         jumping = True
         velY = jumpingPower
-        jumpingPower = 0 
+        jumpingPower = 3
 
     # turns off gravity while jumping
     if jumping:
         charging = False
+        falling = True
         y -= velY * deltaTime
         if velY > 0: # gradually slows the jump
             velY -= accelY * deltaTime
         if velY <= 0: # gravity is turned on when character stops moving up
             jumping = False
-            falling = True
     
     # gravity
     elif y + charHeight < canvasHeight:
         velY += accelY * deltaTime
         y += velY * deltaTime
+        falling = True
     else:
         velY = 1
         y = canvasHeight - charHeight # y coord equals to the top edge of the character box
@@ -137,7 +141,6 @@ def checkHorizontalCollision(newX, newY):
             if obstacle.y < newY + charHeight and newY < obstacle.y + obstacle.height:
                 return True  # collision detected
     return False
-
 
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
