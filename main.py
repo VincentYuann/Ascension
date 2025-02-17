@@ -219,7 +219,7 @@ class movingObs:
                 else:
                     self.moveLeft = False
 
-# stores and adds moving obstacles to staticObsList
+# stores and adds static obstacles to staticObsList
 def storeStaticObs() :
     
     global staticObsList
@@ -260,7 +260,7 @@ def storeMovingObs():
     for obs in addToMovingObsList:
         movingObsList.append(obs)
 
-# draws all moving obstacles stored in movingObsList
+# draws all obstacles stored in movingObsList and staticObsList
 def drawObs():
     
     global movingObsList, staticObsList
