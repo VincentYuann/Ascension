@@ -27,6 +27,7 @@ storedVelX = 0
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
 resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
+character = pygame.Rect(x, y, charWidth, charHeight)
 
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
@@ -177,6 +178,8 @@ class staticObs:
 
 class movingObs:
     
+    global collisionList
+    
     # creates varables based on arguments
     def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY):
         self.height = height
@@ -306,9 +309,9 @@ def storeMovingObs():
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
     
-    obs1 = movingObs(200,300,50,50,"red", 1, 0, 300)
+    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
-    obs3 = movingObs(200,50,50,50,"red", 2, 200, 200)
+    obs3 = movingObs(0,700,50,50,"red", 2, 600, 700)
     
     # be sure to add the obs to this list
     addToMovingObsList = [obs1, obs2, obs3]
@@ -353,6 +356,9 @@ def slippingObsatcle():
             slow = slow + (friction + .1)
             x += 3*velX - slow
 
+def checkCollision():
+    if character.collidelist(collisionList):
+        pass
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeMovingObs()
 storeStaticObs()
@@ -368,14 +374,18 @@ while running:
 
     # clear screen and redraw character at new position
     screen.fill((255, 255, 255))  
-    screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
 
+    # creates character
+    character = pygame.Rect(x, y, charWidth, charHeight)
+    pygame.draw.rect(screen, "blue", character)
+    
     eventHandler()
     horizontalMove()
     verticalMove(changeInTime)
     slippingObsatcle()
     drawObs()
     checkFallingStaticCollision()
+    checkCollision()
     
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated
