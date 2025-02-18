@@ -17,11 +17,6 @@ x, y = 400.0, 600.0  # initial position
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
-# floor
-floor_x, floor_y = 0, 760
-rect_width, rect_height = 600, 40
-floor = (0, 0, 0) # color of the floor
-
 # jump settings
 jumping = False
 jumpingPower = 0
@@ -356,7 +351,6 @@ while running:
 
     # clear screen and redraw character at new position
     screen.fill((255, 255, 255))  
-    pygame.draw.rect(screen, floor, (floor_x, floor_y, rect_width, rect_height))
     screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
 
     eventHandler()
