@@ -145,6 +145,7 @@ def checkHorizontalCollision(newX, newY):
 # list storing moving obstacles
 movingObsList = []
 staticObsList = []
+collisionList = []
 
 class staticObs:
     
@@ -181,17 +182,30 @@ class movingObs:
             self.moveLeft = True
         else:
             self.moveLeft = False
+            
+        if initialY > finalY:
+            self.moveUp = True
+        else:
+            self.moveUp = False
+        
+        # creates rectangle for obstacle
+        self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
     
     # draws the rectangle and its movement
     def draw(self):
         
-        # draws rectangle
-        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        collisionList.remove(self.obs)
+        self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
         
+        # draws rectangle
+        pygame.draw.rect(screen, self.color, self.obs)
+        
+        # horizontal obstacle movement
         if self.initialX > self.finalX:
             
-            if self.moveLeft == True:
-                
+            if self.moveLeft == True: 
                 # moves left if current position is to the right of final position
                 if self.x > self.finalX:
                     self.x -= self.speed
@@ -205,22 +219,49 @@ class movingObs:
                     self.moveLeft = True
                     
         else:
-            
-            if self.moveLeft == False:
-                
+            if self.moveLeft == False: 
                 # moves right if current position is to the left of final position
                 if self.x < self.finalX:
                     self.x += self.speed
                 else:
                     self.moveLeft = True      
             else:
-                
                 # moves left if current position is to the right of final position
                 if self.x > self.initialX:
                     self.x -= self.speed
                 else:
                     self.moveLeft = False
-
+        
+        # vertical obstacle movement
+        if self.initialY > self.finalY:
+            
+            if self.moveUp == True:
+                # moves up if current position is below final position
+                if self.y > self.finalY:
+                    self.y -= self.speed
+                else:
+                    self.moveUp = False      
+            else:
+                # moves down if current position above final position
+                if self.y < self.initialY:
+                    self.y += self.speed
+                else:
+                    self.moveUp = True
+                    
+        else:
+            if self.moveUp == False:
+                # moves down if current position above final position
+                if self.y < self.finalY:
+                    self.y += self.speed
+                else:
+                    self.moveUp = True      
+            else:
+                # moves up if current position is below final position
+                if self.y > self.initialY:
+                    self.y -= self.speed
+                else:
+                    self.moveUp = False
+                    
 # stores and adds static obstacles to staticObsList
 def storeStaticObs() :
     
@@ -253,11 +294,12 @@ def storeMovingObs():
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
     
-    obs1 = movingObs(200,300,50,50,"red", 1, 0, 200)
+    obs1 = movingObs(200,300,50,50,"red", 1, 0, 300)
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs3 = movingObs(200,50,50,50,"red", 2, 200, 200)
     
     # be sure to add the obs to this list
-    addToMovingObsList = [obs1, obs2]
+    addToMovingObsList = [obs1, obs2, obs3]
     
     for obs in addToMovingObsList:
         movingObsList.append(obs)
