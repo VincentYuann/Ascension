@@ -60,23 +60,32 @@ def horizontalMove():
     holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
     holdingRight = keys[pygame.K_d] or keys[pygame.K_RIGHT]
     
-    # set the movement direction while charging jump
     if charging:
         if holdingLeft:  
             storedVelX = -velX
         elif holdingRight:  
             storedVelX = velX
-        else: # jump vertically if no horizontal movement keys are pressed
+        else: 
             storedVelX = 0
     
-    if (jumping or falling) and 0 < x < canvasWidth - charWidth:
-        x += storedVelX
-        
-    elif not charging:
-        if holdingLeft and x > 0:  
-            x -= velX
-        if holdingRight and x < canvasWidth - charWidth:  
-            x += velX
+    if jumping or falling:
+        newX = x + storedVelX
+    else:
+        if holdingLeft:
+            newX = x - velX
+        elif holdingRight:
+            newX = x + velX
+        else:
+            newX = x
+    
+    if not checkHorizontalCollision(newX, y):
+        x = newX
+    else:
+        storedVelX = -storedVelX  # Bounce off platforms
+    
+    if x <= 0 or x >= canvasWidth - charWidth:
+        storedVelX = -storedVelX  # Bounce off walls
+        x = max(0, min(canvasWidth - charWidth, x))
 
 # applies jumping and gravity
 def verticalMove(deltaTime):
@@ -100,9 +109,8 @@ def verticalMove(deltaTime):
         charging = False
         falling = True
         y -= velY * deltaTime
-        if velY > 0: # gradually slows the jump
-            velY -= accelY * deltaTime
-        if velY <= 0: # gravity is turned on when character stops moving up
+        velY -= accelY * deltaTime if velY > 0 else 0
+        if velY <= 0:
             jumping = False
     
     # gravity
@@ -114,6 +122,8 @@ def verticalMove(deltaTime):
         velY = 1
         y = canvasHeight - charHeight # y coord equals to the top edge of the character box
         falling = False
+    
+    checkHeadCollision()
         
 # collision detection for landing on a platform
 def checkFallingStaticCollision():
@@ -127,7 +137,14 @@ def checkFallingStaticCollision():
                 falling = False
 
 def checkHeadCollision():
-    pass
+    global y, velY, jumping, falling
+    
+    for obstacle in staticObsList:
+        if obstacle.y + obstacle.height > y > obstacle.y and x + charWidth > obstacle.x and x < obstacle.x + obstacle.width:
+            velY = -velY * 0.5  # reduce speed after bounce
+            y = obstacle.y + obstacle.height  # prevent clipping into the platform
+            jumping = False
+            falling = True  # start falling after bouncing
 
 def checkHorizontalCollision(newX, newY):
     for obstacle in staticObsList:
