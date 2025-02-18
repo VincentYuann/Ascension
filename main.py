@@ -54,7 +54,7 @@ def eventHandler():
 
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX
+    global x, storedVelX, velX
     
     keys = pygame.key.get_pressed()
     holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
@@ -116,7 +116,7 @@ def verticalMove(deltaTime):
         falling = False
         
 # collision detection for landing on a platform
-def checkFallingCollision():
+def checkFallingStaticCollision():
     global y, velY, falling
     
     for obstacle in staticObsList:
@@ -358,7 +358,7 @@ while running:
     verticalMove(changeInTime)
     slippingObsatcle()
     drawObs()
-    checkFallingCollision()
+    checkFallingStaticCollision()
     
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated
@@ -366,3 +366,5 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
+
+
