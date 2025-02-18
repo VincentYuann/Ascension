@@ -69,6 +69,7 @@ def horizontalMove():
         else: 
             storedVelX = 0
     
+<<<<<<< HEAD
     if jumping or falling:
         newX = x + storedVelX
     else:
@@ -88,6 +89,17 @@ def horizontalMove():
         storedVelX = -storedVelX  # Bounce off walls
         x = max(0, min(canvasWidth - charWidth, x))
 
+=======
+    if (jumping or falling) and 0 < x < canvasWidth - charWidth:
+        x += storedVelX
+        
+    elif not charging:
+        if holdingLeft and x > 0:  
+            x -= velX
+        if holdingRight and x < canvasWidth - charWidth:  
+            x += velX
+            
+>>>>>>> 0eeeff7 (.)
 # applies jumping and gravity
 def verticalMove(deltaTime):
     global jumpingPower, jumping, velY, y, charging, falling
