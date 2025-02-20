@@ -69,7 +69,6 @@ def horizontalMove():
         else: 
             storedVelX = 0
     
-<<<<<<< HEAD
     if jumping or falling:
         newX = x + storedVelX
     else:
@@ -89,7 +88,6 @@ def horizontalMove():
         storedVelX = -storedVelX  # Bounce off walls
         x = max(0, min(canvasWidth - charWidth, x))
 
-=======
     if (jumping or falling) and 0 < x < canvasWidth - charWidth:
         x += storedVelX
         
@@ -99,7 +97,6 @@ def horizontalMove():
         if holdingRight and x < canvasWidth - charWidth:  
             x += velX
             
->>>>>>> 0eeeff7 (.)
 # applies jumping and gravity
 def verticalMove(deltaTime):
     global jumpingPower, jumping, velY, y, charging, falling
@@ -344,29 +341,29 @@ def drawObs():
         # calls draw() function in staticObs class
         obs.draw()
 
-# make obstacle slip like an ice floor
-def slippingObsatcle():
-    global x, y, velY, jumping, friction       
-    rectX, rectH = 100, 550 # initial position
-    rect = pygame.Surface((200, 15)) # size 50x50
-    rect.fill("green") # color black
-    
-    # print platform
-    screen.blit(rect, (rectX, rectH))
-    
-    slow = friction
-    # character stays on the platform and slips when pressed a or d
-    if (x + charWidth >= 100 and x <= 300 ) and (y + charHeight >= 550 and y - charWidth <= 525) and jumping == False:
-        y = 500
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
-            eventHandler()
-        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
-            slow = slow + (friction + .1)
-            x -= 3*velX + slow
-        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
-            slow = slow + (friction + .1)
-            x += 3*velX - slow
+# # make obstacle slip like an ice floor
+# def slippingObsatcle():
+#     global x, y, velY, jumping, friction       
+#     rectX, rectH = 100, 550 # initial position
+#     rect = pygame.Surface((200, 15)) # size 50x50
+#     rect.fill("green") # color black
+#     
+#     # print platform
+#     screen.blit(rect, (rectX, rectH))
+#     
+#     slow = friction
+#     # character stays on the platform and slips when pressed a or d
+#     if (x + charWidth >= 100 and x <= 300 ) and (y + charHeight >= 550 and y - charWidth <= 525) and jumping == False:
+#         y = 500
+#         keys = pygame.key.get_pressed()
+#         if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
+#             eventHandler()
+#         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
+#             slow = slow + (friction + .1)
+#             x -= 3*velX + slow
+#         if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
+#             slow = slow + (friction + .1)
+#             x += 3*velX - slow
 
 def checkCollision():
     if character.collidelist(collisionList):
@@ -394,7 +391,7 @@ while running:
     eventHandler()
     horizontalMove()
     verticalMove(changeInTime)
-    slippingObsatcle()
+#     slippingObsatcle()
     drawObs()
     checkFallingStaticCollision()
     checkCollision()
