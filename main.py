@@ -169,7 +169,6 @@ def verticalMove():
             if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
                 y = obstacle.top - charHeight + 1
             elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
-                falling == False
                 velY = 0
             break
         
