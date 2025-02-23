@@ -55,7 +55,10 @@ def eventHandler():
 
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX, velX
+    global x, storedVelX, velX, y, charWidth, charHeight
+    
+    charNewX = x
+    collision = False
     
     keys = pygame.key.get_pressed()
     holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
@@ -79,11 +82,6 @@ def horizontalMove():
         else:
             newX = x
     
-    if not checkHorizontalCollision(newX, y):
-        x = newX
-    else:
-        storedVelX = -storedVelX  # Bounce off platforms
-    
     if x <= 0 or x >= canvasWidth - charWidth:
         storedVelX = -storedVelX  # Bounce off walls
         x = max(0, min(canvasWidth - charWidth, x))
@@ -92,14 +90,34 @@ def horizontalMove():
         x += storedVelX
         
     elif not charging:
-        if holdingLeft and x > 0:  
-            x -= velX
-        if holdingRight and x < canvasWidth - charWidth:  
-            x += velX
+        if holdingLeft and x > 0:
+            charNewX -= velX
+        if holdingRight and x < canvasWidth - charWidth:
+            charNewX += velX
+    
+    # checks if future player movement will hit obstacle horizontally
+    # if there is collisions, then player cannot move to desired position
+    newChar = pygame.Rect(charNewX, y, charWidth, charHeight)
+    for obstacle in collisionList:
+        if obstacle.colliderect(newChar):
+            collision = True
+            # checks if collision was left or right
+            if newChar.left < obstacle.right and newChar.left > obstacle.left:
+                x = obstacle.right + 1
+            elif newChar.right > obstacle.left and newChar.right < obstacle.right:
+                x = obstacle.left - charWidth - 1
+                break
+            
+    # if there are no collisions, then player can move to new position
+    if collision == False:
+        x = charNewX
             
 # applies jumping and gravity
 def verticalMove():
-    global jumpingPower, jumping, velY, y, charging, falling
+    global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight
+    
+    charNewY = y
+    collision = False
 
     # continuously charges jumping power when space is heldd
     keys = pygame.key.get_pressed()
@@ -118,7 +136,7 @@ def verticalMove():
     if jumping:
         charging = False
         falling = True
-        y -= velY
+        charNewY -= velY
         velY -= accelY 
         if velY <= 0:
             jumping = False
@@ -126,43 +144,37 @@ def verticalMove():
     # gravity
     elif y + charHeight < canvasHeight:
         velY += accelY 
-        y += velY
-        falling = True
+        charNewY += velY
+        
+        # if there are obstacles below, make falling false
+        newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
+        for obstacle in collisionList:
+            if obstacle.colliderect(newChar):
+                if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+                    falling = False
+                    break
+        
     else:
         velY = 1
-        y = canvasHeight - charHeight # y coord equals to the top edge of the character box
+        charNewY = canvasHeight - charHeight # y coord equals to the top edge of the character box
         falling = False
-    
-    checkHeadCollision()
         
-# collision detection for landing on a platform
-def checkFallingStaticCollision():
-    global y, velY, falling
-    
-    for obstacle in staticObsList:
-        if obstacle.y < y + charHeight < obstacle.y + obstacle.height and x + charWidth > obstacle.x and x < obstacle.x + obstacle.width:
-            if falling:  # only land if falling
-                y = obstacle.y - charHeight
+    # checks for vertical collisions
+    newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
+    for obstacle in collisionList:
+        if obstacle.colliderect(newChar):
+            collision = True
+            
+            # checks if collision was above or below
+            if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+                y = obstacle.top - charHeight + 1
+            elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
+                falling == False
                 velY = 0
-                falling = False
-
-def checkHeadCollision():
-    global y, velY, jumping, falling
-    
-    for obstacle in staticObsList:
-        if obstacle.y + obstacle.height > y > obstacle.y and x + charWidth > obstacle.x and x < obstacle.x + obstacle.width:
-            velY = -velY * 0.5  # reduce speed after bounce
-            y = obstacle.y + obstacle.height  # prevent clipping into the platform
-            jumping = False
-            falling = True  # start falling after bouncing
-
-def checkHorizontalCollision(newX, newY):
-    for obstacle in staticObsList:
-        if obstacle.x < newX + charWidth and newX < obstacle.x + obstacle.width:
-            if obstacle.y < newY + charHeight and newY < obstacle.y + obstacle.height:
-                return True  # collision detected
-    return False
-
+            break
+        
+    if collision == False:
+        y = charNewY 
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
 movingObsList = []
@@ -178,10 +190,13 @@ class staticObs:
         self.width = width
         self.height = height
         self.color = color
-    
+        
+        # creates rectangle for obstacle
+        self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
     # draws the rectangle and its movement
     def draw(self):
-        
+
         # draws rectangle
         pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
 
@@ -320,7 +335,7 @@ def storeMovingObs():
     
     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
-    obs3 = movingObs(0,700,50,50,"red", 2, 600, 700)
+    obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
     
     # be sure to add the obs to this list
     addToMovingObsList = [obs1, obs2, obs3]
@@ -389,8 +404,7 @@ while running:
     verticalMove()
 #     slippingObsatcle()
     drawObs()
-    checkFallingStaticCollision()
-    checkCollision()
+
     
     clock.tick(120) # controls movement on a set fps
     pygame.display.update() # show updated
