@@ -355,7 +355,6 @@ def drawObs():
         # calls draw() function in staticObs class
         obs.draw()
 
-<<<<<<< HEAD
 # # make obstacle slip like an ice floor
 # def slippingObsatcle():
 #     global x, y, velY, jumping, friction       
@@ -379,33 +378,6 @@ def drawObs():
 #         if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
 #             slow = slow + (friction + .1)
 #             x += 3*velX - slow
-=======
-# make obstacle slip like an ice floor
-def slippingObsatcle():
-    global x, y, velY, jumping, falling, friction       
-    rectX, rectH = 100, 550 # initial position
-    rect = pygame.Surface((200, 15)) # size 50x50
-    rect.fill("green") # color black
-    
-    # print platform
-    screen.blit(rect, (rectX, rectH))
-    
-    slow = friction
-    # character stays on the platform and slips when pressed a or d
-    if (x + charWidth >= 100 and x <= 300 ) and (y + charHeight >= 550 and y - charWidth <= 525 and jumping == False):
-        if jumping == False: # only stays on platform when not jumping
-            y = 500
-            print(jumping)
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
-            eventHandler()
-        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
-            slow += (friction + .1)
-            x -= 3*velX + slow
-        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
-            slow += slow + (friction + .1)
-            x += 3*velX - slow
->>>>>>> 5275a37 (added a tragic storyline and map theme for now. more will be adjusted in the future based on team discussion.)
 
 def checkCollision():
     if character.collidelist(collisionList):
@@ -439,5 +411,3 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
-
-
