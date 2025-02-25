@@ -75,24 +75,10 @@ def horizontalMove():
     if (jumping or falling):
         charNewX += storedVelX
     
-<<<<<<< HEAD
-    if x <= 0 or x >= canvasWidth - charWidth:
-        storedVelX = -storedVelX  # Bounce off walls
-        x = max(0, min(canvasWidth - charWidth, x))
-
-    if (jumping or falling) and 0 < x < canvasWidth - charWidth:
-        x += storedVelX
-        
-    elif not charging:
-        if holdingLeft and x > 0:
-            charNewX -= velX
-        if holdingRight and x < canvasWidth - charWidth:
-=======
     if not charging and not falling and not jumping:
         if holdingLeft and x > 0:
             charNewX -= velX
         elif holdingRight and x < canvasWidth - charWidth:
->>>>>>> 0610ea5 (can transition between screens with new obstaacles)
             charNewX += velX
     
     # checks if future player movement will hit obstacle horizontally
@@ -107,17 +93,10 @@ def horizontalMove():
             elif newChar.right > obstacle.left and newChar.right < obstacle.right:
                 x = obstacle.left - charWidth - 1
                 break
-<<<<<<< HEAD
-            
-    # if there are no collisions, then player can move to new position
-    if collision == False:
-        x = charNewX
-=======
     
     if jumping and (charNewX <= 0 or charNewX >= canvasWidth - charWidth):
         charNewX = -storedVelX  # bounce off walls if jumping into boundary
         charNewX = max(0, min(canvasWidth - charWidth, x))
->>>>>>> 0610ea5 (can transition between screens with new obstaacles)
             
     # if there are no collisions, then player can move to new position
     if collision == False:
@@ -129,11 +108,7 @@ currentScreen = 0
 maxScreens = 7
 # applies jumping and gravity
 def verticalMove():
-<<<<<<< HEAD
-    global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight
-=======
     global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen
->>>>>>> 0610ea5 (can transition between screens with new obstaacles)
     
     charNewY = y
     collision = False
@@ -192,9 +167,6 @@ def verticalMove():
             break
         
     if collision == False:
-<<<<<<< HEAD
-        y = charNewY 
-=======
         y = charNewY
     
     if y < 0:
@@ -209,7 +181,6 @@ def verticalMove():
             y = 0  # move y to top of previous screen
             updateCollisionList()
      
->>>>>>> 0610ea5 (can transition between screens with new obstaacles)
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
 movingObsList = []
@@ -465,11 +436,7 @@ while running:
     eventHandler()
     horizontalMove()
     verticalMove()
-<<<<<<< HEAD
-#     slippingObsatcle()
-=======
 #   slippingObsatcle()
->>>>>>> 0610ea5 (can transition between screens with new obstaacles)
     drawObs()
 
     
@@ -479,7 +446,3 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
-<<<<<<< HEAD
-
-=======
->>>>>>> 0610ea5 (can transition between screens with new obstaacles)
