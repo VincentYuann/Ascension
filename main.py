@@ -17,7 +17,7 @@ x, y = 400.0, 600.0  # initial position
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
-# jump settings
+# initialize movement variables
 jumping = False
 jumpingPower = 0
 charging = False
@@ -72,16 +72,10 @@ def horizontalMove():
         else: 
             storedVelX = 0
     
-    if jumping or falling:
-        newX = x + storedVelX
-    else:
-        if holdingLeft:
-            newX = x - velX
-        elif holdingRight:
-            newX = x + velX
-        else:
-            newX = x
+    if (jumping or falling):
+        charNewX += storedVelX
     
+<<<<<<< HEAD
     if x <= 0 or x >= canvasWidth - charWidth:
         storedVelX = -storedVelX  # Bounce off walls
         x = max(0, min(canvasWidth - charWidth, x))
@@ -93,6 +87,12 @@ def horizontalMove():
         if holdingLeft and x > 0:
             charNewX -= velX
         if holdingRight and x < canvasWidth - charWidth:
+=======
+    if not charging and not falling and not jumping:
+        if holdingLeft and x > 0:
+            charNewX -= velX
+        elif holdingRight and x < canvasWidth - charWidth:
+>>>>>>> 0610ea5 (can transition between screens with new obstaacles)
             charNewX += velX
     
     # checks if future player movement will hit obstacle horizontally
@@ -107,14 +107,33 @@ def horizontalMove():
             elif newChar.right > obstacle.left and newChar.right < obstacle.right:
                 x = obstacle.left - charWidth - 1
                 break
+<<<<<<< HEAD
             
     # if there are no collisions, then player can move to new position
     if collision == False:
         x = charNewX
+=======
+    
+    if jumping and (charNewX <= 0 or charNewX >= canvasWidth - charWidth):
+        charNewX = -storedVelX  # bounce off walls if jumping into boundary
+        charNewX = max(0, min(canvasWidth - charWidth, x))
+>>>>>>> 0610ea5 (can transition between screens with new obstaacles)
             
+    # if there are no collisions, then player can move to new position
+    if collision == False:
+        x = charNewX
+    else:
+        storedVelX = 0
+
+currentScreen = 0
+maxScreens = 7
 # applies jumping and gravity
 def verticalMove():
+<<<<<<< HEAD
     global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight
+=======
+    global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen
+>>>>>>> 0610ea5 (can transition between screens with new obstaacles)
     
     charNewY = y
     collision = False
@@ -173,14 +192,33 @@ def verticalMove():
             break
         
     if collision == False:
+<<<<<<< HEAD
         y = charNewY 
+=======
+        y = charNewY
+    
+    if y < 0:
+        if currentScreen < maxScreens:
+            currentScreen += 1
+            y = canvasHeight - charHeight  # move y to bottom of new screen
+            updateCollisionList()
+            
+    elif y + charHeight >= canvasHeight:
+        if currentScreen > 0:
+            currentScreen -= 1
+            y = 0  # move y to top of previous screen
+            updateCollisionList()
+     
+>>>>>>> 0610ea5 (can transition between screens with new obstaacles)
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
 movingObsList = []
-staticObsList = []
+staticObsList = [[], [], []]
 collisionList = []
 
 class staticObs:
+    
+    global collisionList
     
     # creates varables based on arguments
     def __init__(self, x, y, width, height, color):
@@ -315,15 +353,34 @@ def storeStaticObs() :
     obs4 = staticObs(320,440,85,10,"black")
     obs5 = staticObs(100,184,25,10,"black")    
     obs6 = staticObs(150,382,45,10,"black")    
-    obs7 = staticObs(375,153,20,10,"black")    
-
-    
+    obs7 = staticObs(375,153,20,10,"black")
+    screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
     # be sure to add the obs to this list
-    addToStaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
+    for obs in screen0StaticObsList:
+        staticObsList[0].append(obs)
     
-    for obs in addToStaticObsList:
-        staticObsList.append(obs)
-
+    obs8 = staticObs(500,500,30,10,"grey")
+    obs9 = staticObs(678,300,50,10,"grey")
+    obs10 = staticObs(300,275,90,10,"grey")
+    obs11 = staticObs(320,440,85,10,"grey")
+    obs12 = staticObs(100,184,25,10,"grey")
+    obs13 = staticObs(150,382,45,10,"grey")
+    obs14 = staticObs(375,153,20,10,"grey")
+    screen1StaticObsList = [obs8, obs9, obs10, obs11, obs12, obs13, obs14]
+    for obs in screen1StaticObsList:
+        staticObsList[1].append(obs)
+    
+    obs15 = staticObs(500,500,30,10,"green")
+    obs16 = staticObs(678,300,50,10,"green")
+    obs17 = staticObs(300,275,90,10,"green")
+    obs18 = staticObs(320,440,85,10,"green")
+    obs19 = staticObs(100,184,25,10,"green")
+    obs20 = staticObs(150,382,45,10,"green")
+    obs21 = staticObs(375,153,20,10,"green")
+    screen2StaticObsList = [obs15, obs16, obs17, obs18, obs19, obs20, obs21]
+    for obs in screen2StaticObsList:
+        staticObsList[2].append(obs)
+    
 # stores and adds moving obstacles to movingObsList
 def storeMovingObs():
     
@@ -336,23 +393,20 @@ def storeMovingObs():
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
     obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
     
-    # be sure to add the obs to this list
     addToMovingObsList = [obs1, obs2, obs3]
     
+    # be sure to add the obs to this list
     for obs in addToMovingObsList:
         movingObsList.append(obs)
 
 # draws all obstacles stored in movingObsList and staticObsList
 def drawObs():
-    
-    global movingObsList, staticObsList
-    
+        
     for obs in movingObsList:
         # calls draw() function in movingObs class
         obs.draw()
-        
-    for obs in staticObsList:
-        # calls draw() function in staticObs class
+    
+    for obs in staticObsList[currentScreen]:
         obs.draw()
 
 # # make obstacle slip like an ice floor
@@ -382,6 +436,16 @@ def drawObs():
 def checkCollision():
     if character.collidelist(collisionList):
         pass
+
+def updateCollisionList():
+    global collisionList
+    
+    collisionList = []  # clear list before adding new obstacles
+    for obs in staticObsList[currentScreen]:
+        collisionList.append(obs.obs)
+    for obs in movingObsList:
+        collisionList.append(obs.obs)
+
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeMovingObs()
 storeStaticObs()
@@ -401,7 +465,11 @@ while running:
     eventHandler()
     horizontalMove()
     verticalMove()
+<<<<<<< HEAD
 #     slippingObsatcle()
+=======
+#   slippingObsatcle()
+>>>>>>> 0610ea5 (can transition between screens with new obstaacles)
     drawObs()
 
     
@@ -411,4 +479,7 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0610ea5 (can transition between screens with new obstaacles)
