@@ -10,10 +10,13 @@ screen.fill((255, 255, 255))
 # fps setting
 clock = pygame.time.Clock()
 
+# needed for collision function
+slippingObsListLen = 0
+
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 400.0, 600.0  # initial position
+x, y = 350.0, 0.0  # initial position
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
@@ -84,15 +87,15 @@ def horizontalMove():
     # checks if future player movement will hit obstacle horizontally
     # if there is collisions, then player cannot move to desired position
     newChar = pygame.Rect(charNewX, y, charWidth, charHeight)
-    for obstacle in collisionList:
-        if obstacle.colliderect(newChar):
-            collision = True
-            # checks if collision was left or right
-            if newChar.left < obstacle.right and newChar.left > obstacle.left:
-                x = obstacle.right + 1
-            elif newChar.right > obstacle.left and newChar.right < obstacle.right:
-                x = obstacle.left - charWidth - 1
-                break
+    index = newChar.collidelist(collisionList)
+    if index > -1:
+        obstacle = collisionList[index]
+        collision = True
+        # checks if collision was left or right
+        if newChar.left < obstacle.right and newChar.left > obstacle.left:
+            x = obstacle.right + 1
+        elif newChar.right > obstacle.left and newChar.right < obstacle.right:
+            x = obstacle.left - charWidth - 1
     
     if jumping and (charNewX <= 0 or charNewX >= canvasWidth - charWidth):
         charNewX = -storedVelX  # bounce off walls if jumping into boundary
@@ -142,11 +145,11 @@ def verticalMove():
         
         # if there are obstacles below, make falling false
         newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
-        for obstacle in collisionList:
-            if obstacle.colliderect(newChar):
-                if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
-                    falling = False
-                    break
+        index = newChar.collidelist(collisionList)
+        if index > -1:
+            obstacle = collisionList[index]
+            if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+                falling = False
         
     else:
         velY = 1
@@ -155,16 +158,16 @@ def verticalMove():
         
     # checks for vertical collisions
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
-    for obstacle in collisionList:
-        if obstacle.colliderect(newChar):
-            collision = True
+    index = newChar.collidelist(collisionList)
+    if index > -1:
+        obstacle = collisionList[index]
+        collision = True
             
-            # checks if collision was above or below
-            if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
-                y = obstacle.top - charHeight + 1
-            elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
-                velY = 0
-            break
+        # checks if collision was above or below
+        if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+            y = obstacle.top - charHeight + 1
+        elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
+            velY = 0
         
     if collision == False:
         y = charNewY
@@ -183,6 +186,7 @@ def verticalMove():
      
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
+slippingObsList = []
 movingObsList = []
 staticObsList = [[], [], []]
 collisionList = []
@@ -308,7 +312,18 @@ class movingObs:
                     self.y -= self.speed
                 else:
                     self.moveUp = False
-                    
+
+def storeSlippingObs():
+    global slippingObsList
+    
+    obs1 = staticObs(0,760,600,40,"black")
+    
+    addToSlippingObsList = []
+    for obs in addToSlippingObsList:
+        slippingObsList.append(obs)
+    
+    slippingObsListLen = len(slippingObsList)
+    
 # stores and adds static obstacles to staticObsList
 def storeStaticObs() :
     
@@ -404,10 +419,6 @@ def drawObs():
 #             slow = slow + (friction + .1)
 #             x += 3*velX - slow
 
-def checkCollision():
-    if character.collidelist(collisionList):
-        pass
-
 def updateCollisionList():
     global collisionList
     
@@ -418,6 +429,7 @@ def updateCollisionList():
         collisionList.append(obs.obs)
 
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
+storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
 
@@ -436,7 +448,6 @@ while running:
     eventHandler()
     horizontalMove()
     verticalMove()
-#   slippingObsatcle()
     drawObs()
 
     
