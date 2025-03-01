@@ -10,13 +10,12 @@ screen.fill((255, 255, 255))
 # fps setting
 clock = pygame.time.Clock()
 
-# needed for collision function
-slippingObsListLen = 0
-
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
 x, y = 350.0, 0.0  # initial position
+prevX = 0
+direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
@@ -160,12 +159,25 @@ def verticalMove():
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
     index = newChar.collidelist(collisionList)
     if index > -1:
+
         obstacle = collisionList[index]
         collision = True
-            
-        # checks if collision was above or below
+                
+        # checks if collision was above or be low
         if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
-            y = obstacle.top - charHeight + 1
+            
+            # check if its a slipping obstacle
+            if index < len(slippingObsList):
+                y = obstacle.top - charHeight + 1
+                
+                # slip direction based on character direction
+                if direction == "right":
+                    x += 5 * velX
+                elif direction == "left":
+                    x -= 5 * velX
+            else:
+                y = obstacle.top - charHeight + 1
+                
         elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
             velY = 0
         
@@ -183,7 +195,25 @@ def verticalMove():
             currentScreen -= 1
             y = 0  # move y to top of previous screen
             updateCollisionList()
-     
+
+def updatePrevXLocation():
+    global prevX, x
+    
+    prevX = x
+
+# finds if character moving left or right
+def calculateHorizontalDirection():
+    global x, direction, prevX
+
+    changeInX = x - prevX
+    
+    if changeInX > 0:
+        direction = "right"
+    elif changeInX < 0:
+        direction = "left"
+    else:
+        direction = "still"
+        
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
 slippingObsList = []
@@ -313,16 +343,19 @@ class movingObs:
                 else:
                     self.moveUp = False
 
+# stores and adds slipping obstacles to slippingObsList
 def storeSlippingObs():
     global slippingObsList
     
-    obs1 = staticObs(0,760,600,40,"black")
+    # make obstacles with the following arguments:
+    # (x, y, width, height, color)
+    obs1 = staticObs(200,600,600,40,"blue")
     
-    addToSlippingObsList = []
+    # be sure to add the obs to this list
+    addToSlippingObsList = [obs1]
+    
     for obs in addToSlippingObsList:
         slippingObsList.append(obs)
-    
-    slippingObsListLen = len(slippingObsList)
     
 # stores and adds static obstacles to staticObsList
 def storeStaticObs() :
@@ -387,13 +420,17 @@ def storeMovingObs():
 
 # draws all obstacles stored in movingObsList and staticObsList
 def drawObs():
-        
+    
+    for obs in slippingObsList:
+        obs.draw()
+    
     for obs in movingObsList:
         # calls draw() function in movingObs class
         obs.draw()
     
     for obs in staticObsList[currentScreen]:
         obs.draw()
+        
 
 # # make obstacle slip like an ice floor
 # def slippingObsatcle():
@@ -423,6 +460,8 @@ def updateCollisionList():
     global collisionList
     
     collisionList = []  # clear list before adding new obstacles
+    for obs in slippingObsList:
+        collisionList.append(obs.obs)
     for obs in staticObsList[currentScreen]:
         collisionList.append(obs.obs)
     for obs in movingObsList:
@@ -446,8 +485,10 @@ while running:
     pygame.draw.rect(screen, "blue", character)
     
     eventHandler()
+    updatePrevXLocation()
     horizontalMove()
     verticalMove()
+    calculateHorizontalDirection()
     drawObs()
 
     
