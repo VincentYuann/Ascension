@@ -34,13 +34,17 @@ character = pygame.Rect(x, y, charWidth, charHeight)
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global running, jumpingPower, jumping, velY, falling
-
+    global running, jumpingPower, jumping, velY, falling, button_clicked
+                
     # detects which events are occuring
     for event in pygame.event.get():
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN and not button_clicked:
+            # Check if the button is clicked
+            if button.is_pressed(event.pos):
+                button_clicked = True  # Button has been clicked
          
         if falling == False: 
             # starts the jump charging when space is pressed
@@ -456,13 +460,6 @@ def drawObs():
 #             slow = slow + (friction + .1)
 #             x += 3*velX - slow
 
-<<<<<<< HEAD
-=======
-def checkCollision():
-    if character.collidelist(collisionList):
-        pass
-
->>>>>>> 9694a1b (.)
 def updateCollisionList():
     global collisionList
     
@@ -474,35 +471,66 @@ def updateCollisionList():
     for obs in movingObsList:
         collisionList.append(obs.obs)
 
-    
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
 
+
+# Create a Button class
+class Button:
+    def __init__(self, x, y, width, height, color, text, font, text_color):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.color = color
+        self.text = text
+        self.font = font
+        self.text_color = text_color
+
+    def draw(self, screen):
+        # Draw the button
+        pygame.draw.rect(screen, self.color, self.rect)
+        
+        # Render the text
+        text_surface = self.font.render(self.text, True, self.text_color)
+        text_rect = text_surface.get_rect(center=self.rect.center)
+        screen.blit(text_surface, text_rect)
+
+    def is_pressed(self, pos):
+        # Check if the button is clicked
+        return self.rect.collidepoint(pos)
+
+# Create a button instance
+button_font = pygame.font.Font(None, 36)
+color = (0, 255, 0)
+text_color = (0, 0, 0)
+button = Button(200, 150, 200, 50, color, 'Click Me', button_font, text_color)
+button_clicked = False  # Track if button is clicked
+
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
 
-
     # clear screen and redraw character at new position
-    screen.fill((255, 255, 255))
-
-
-    # creates character
-    character = pygame.Rect(x, y, charWidth, charHeight)
-    pygame.draw.rect(screen, "blue", character)
-    
+    screen.fill((255, 255, 255))  
     eventHandler()
-    updatePrevXLocation()
-    horizontalMove()
-    verticalMove()
-    calculateHorizontalDirection()
-    drawObs()
 
-    
-    clock.tick(120) # controls movement on a set fps
-    pygame.display.update() # show updated
+    # If the button was clicked, continue with game logic
+    if button_clicked:
+        character = pygame.Rect(x, y, charWidth, charHeight)
+        pygame.draw.rect(screen, "blue", character)
+                
+        updatePrevXLocation()
+        horizontalMove()
+        verticalMove()
+        calculateHorizontalDirection()
+        drawObs()
+
+    # Only draw the button if it hasn't been clicked
+    if not button_clicked:
+        button.draw(screen)
+
+    clock.tick(120)  # controls movement on a set fps
+    pygame.display.update()  # show updated
 
 #----------------------------------------------------------------------------------------------
 pygame.quit()
