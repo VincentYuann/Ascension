@@ -461,7 +461,6 @@ def drawObs():
 def checkCollision():
     if character.collidelist(collisionList):
         pass
-<<<<<<< HEAD
 
 >>>>>>> 9694a1b (.)
 def updateCollisionList():
@@ -475,9 +474,7 @@ def updateCollisionList():
     for obs in movingObsList:
         collisionList.append(obs.obs)
 
-=======
     
->>>>>>> b4547ea (.)
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
