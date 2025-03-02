@@ -456,6 +456,14 @@ def drawObs():
 #             slow = slow + (friction + .1)
 #             x += 3*velX - slow
 
+<<<<<<< HEAD
+=======
+def checkCollision():
+    if character.collidelist(collisionList):
+        pass
+<<<<<<< HEAD
+
+>>>>>>> 9694a1b (.)
 def updateCollisionList():
     global collisionList
     
@@ -467,6 +475,9 @@ def updateCollisionList():
     for obs in movingObsList:
         collisionList.append(obs.obs)
 
+=======
+    
+>>>>>>> b4547ea (.)
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
@@ -478,7 +489,8 @@ while running:
 
 
     # clear screen and redraw character at new position
-    screen.fill((255, 255, 255))  
+    screen.fill((255, 255, 255))
+
 
     # creates character
     character = pygame.Rect(x, y, charWidth, charHeight)
