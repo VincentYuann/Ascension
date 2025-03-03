@@ -34,17 +34,19 @@ character = pygame.Rect(x, y, charWidth, charHeight)
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global running, jumpingPower, jumping, velY, falling, button_clicked
+    global running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
                 
     # detects which events are occuring
     for event in pygame.event.get():
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
-        elif event.type == pygame.MOUSEBUTTONDOWN and not button_clicked:
+        elif event.type == pygame.MOUSEBUTTONDOWN and not buttonStart_clicked and not buttonExit_clicked:
             # Check if the button is clicked
-            if button.is_pressed(event.pos):
-                button_clicked = True  # Button has been clicked
+            if buttonStart.is_pressed(event.pos):
+                buttonStart_clicked = True  # Button Start has been clicked
+            elif buttonExit.is_pressed(event.pos):
+                buttonExit_clicked = True # Button Exit has been clicked
          
         if falling == False: 
             # starts the jump charging when space is pressed
@@ -470,7 +472,6 @@ storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
 
-
 # Create a Button class
 class Button:
     def __init__(self, x, y, width, height, color, text, font, text_color):
@@ -497,8 +498,12 @@ class Button:
 button_font = pygame.font.Font(None, 36)
 color = (0, 255, 0)
 text_color = (0, 0, 0)
-button = Button(200, 150, 200, 50, color, 'Click Me', button_font, text_color)
-button_clicked = False  # Track if button is clicked
+buttonStart = Button(200, 150, 200, 50, color, 'Click Me', button_font, text_color)
+buttonExit = Button(200, 450, 200, 50, color, 'Exit', button_font, text_color)
+
+buttonStart_clicked = False  # Track if button is clicked
+buttonExit_clicked = False  # Track if button is clicked
+
 
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
@@ -509,7 +514,7 @@ while running:
     eventHandler()
 
     # If the button was clicked, continue with game logic
-    if button_clicked:
+    if buttonStart_clicked:
         character = pygame.Rect(x, y, charWidth, charHeight)
         pygame.draw.rect(screen, "blue", character)
                 
@@ -520,8 +525,14 @@ while running:
         drawObs()
 
     # Only draw the button if it hasn't been clicked
-    if not button_clicked:
-        button.draw(screen)
+    if not buttonStart_clicked:
+        buttonStart.draw(screen)
+        buttonExit.draw(screen)
+        
+    if buttonExit_clicked:
+        pygame.quit()
+        sys.exit()
+
 
     clock.tick(120)  # controls movement on a set fps
     pygame.display.update()  # show updated
