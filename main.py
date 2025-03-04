@@ -25,6 +25,8 @@ jumpingPower = 0
 charging = False
 falling = False
 storedVelX = 0
+bounceFactor = -.7
+bounceCount = 0
 
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
@@ -63,10 +65,8 @@ def eventHandler():
 
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX, velX, y, charWidth, charHeight
-    
+    global x, storedVelX, velX
     charNewX = x
-    collision = False
     
     keys = pygame.key.get_pressed()
     holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
@@ -80,53 +80,73 @@ def horizontalMove():
         else: 
             storedVelX = 0
     
-    if (jumping or falling):
+    elif jumping or falling:
         charNewX += storedVelX
-    
-    if not charging and not falling and not jumping:
-        if holdingLeft and x > 0:
+
+    else:
+        if holdingLeft:
             charNewX -= velX
-        elif holdingRight and x < canvasWidth - charWidth:
+        elif holdingRight:
             charNewX += velX
     
-    # checks if future player movement will hit obstacle horizontally
-    # if there is collisions, then player cannot move to desired position
-    newChar = pygame.Rect(charNewX, y, charWidth, charHeight)
+    # the character can't go off-screen
+    charNewX = max(0, min(canvasWidth - charWidth, charNewX))
+    
+    futureChar = pygame.Rect(charNewX, y, charWidth, charHeight)
+    if not horizontalCollisions(futureChar):
+        # if there are no collisions, player can move to new position
+        x = charNewX
+
+# checks if future player movement will hit obstacle horizontally and makes bounce in air
+def horizontalCollisions(newChar):
+    global x, velX, storedVelX, bounceCount
+    
+    # player bounce off left or right canvas wall
+    if (newChar.left <= 0 or newChar.right >= canvasWidth) and (jumping or falling):
+        if bounceCount < 1:
+            storedVelX *= bounceFactor # reduce and reverse velocity, apply bounce
+            bounceCount += 1
+        else:
+            storedVelX = 0 # stop horizontal movement on second collision (can only bounce once)
+    
+    # if the player hits an obstacle horizontally
     index = newChar.collidelist(collisionList)
     if index > -1:
         obstacle = collisionList[index]
-        collision = True
         # checks if collision was left or right
         if newChar.left < obstacle.right and newChar.left > obstacle.left:
             x = obstacle.right + 1
         elif newChar.right > obstacle.left and newChar.right < obstacle.right:
             x = obstacle.left - charWidth - 1
-    
-    if jumping and (charNewX <= 0 or charNewX >= canvasWidth - charWidth):
-        charNewX = -storedVelX  # bounce off walls if jumping into boundary
-        charNewX = max(0, min(canvasWidth - charWidth, x))
             
-    # if there are no collisions, then player can move to new position
-    if collision == False:
-        x = charNewX
-    else:
-        storedVelX = 0
+        if jumping or falling:
+            if bounceCount < 1:
+                storedVelX *= bounceFactor
+                bounceCount += 1
+            else:
+                storedVelX = 0 # stop horizontal movement on second collision (can only bounce once)
+        return True
+        
+    return False
 
 currentScreen = 0
 maxScreens = 7
 # applies jumping and gravity
 def verticalMove():
-    global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen
+    global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen, bounceCount
     
     charNewY = y
     collision = False
 
+    if not falling:
+        bounceCount = 0
+    
     # continuously charges jumping power when space is heldd
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE] and not falling:
         charging = True
         if jumpingPower < 14:
-            jumpingPower += .3 # scale jump charge with time
+            jumpingPower += .3
     
     # automatically perform jump when fully charged
     if jumpingPower >= 14 and not falling:
@@ -176,10 +196,13 @@ def verticalMove():
                     x -= 2 * velX
             else:
                 y = obstacle.top - charHeight + 1
-                
+
         elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
             falling = True
             velY = 0
+    
+    if collision == True: # does not bounce horizontally after vertical collision
+        bounceCount += 1
         
     if collision == False:
         y = charNewY
