@@ -33,6 +33,49 @@ cookie = pygame.image.load("images/cookie.jpg")
 resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
 character = pygame.Rect(x, y, charWidth, charHeight)
 
+# ---------------------------------------------------------------------- BUTTON MECHANICS
+# Create a Button class
+class Button:
+    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.color = color
+        self.text = text
+        self.font = font
+        self.text_color = text_color
+        self.alpha = alpha  # Transparency level (0 = fully transparent, 255 = fully opaque)
+
+        # Create a surface with per-pixel alpha
+        self.surface = pygame.Surface((width, height), pygame.SRCALPHA)
+        self.surface.fill((*color, alpha))  # Add alpha to color
+
+    def draw(self, screen):
+        # Draw the semi-transparent surface
+        screen.blit(self.surface, self.rect.topleft)
+
+        # Render and draw the text
+        text_surface = self.font.render(self.text, True, self.text_color)
+        text_rect = text_surface.get_rect(center=self.rect.center)
+        screen.blit(text_surface, text_rect)
+
+    def is_pressed(self, pos):
+        return self.rect.collidepoint(pos)
+
+# Create a button instance
+button_font = pygame.font.Font(None, 36)
+color = (0, 0, 0)
+text_color = (255, 255, 255)
+
+buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
+buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
+
+
+buttonStart_clicked = False  # Track if button is clicked
+buttonExit_clicked = False  # Track if button is clicked
+
+# Load and scale the background image
+background = pygame.image.load("images/wp9689327.jpg")
+background = pygame.transform.scale(background, (canvasWidth, canvasHeight))
+
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
 def eventHandler():
@@ -494,49 +537,6 @@ def updateCollisionList():
 storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
-
-# Create a Button class
-class Button:
-    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128):
-        self.rect = pygame.Rect(x, y, width, height)
-        self.color = color
-        self.text = text
-        self.font = font
-        self.text_color = text_color
-        self.alpha = alpha  # Transparency level (0 = fully transparent, 255 = fully opaque)
-
-        # Create a surface with per-pixel alpha
-        self.surface = pygame.Surface((width, height), pygame.SRCALPHA)
-        self.surface.fill((*color, alpha))  # Add alpha to color
-
-    def draw(self, screen):
-        # Draw the semi-transparent surface
-        screen.blit(self.surface, self.rect.topleft)
-
-        # Render and draw the text
-        text_surface = self.font.render(self.text, True, self.text_color)
-        text_rect = text_surface.get_rect(center=self.rect.center)
-        screen.blit(text_surface, text_rect)
-
-    def is_pressed(self, pos):
-        return self.rect.collidepoint(pos)
-
-
-# Create a button instance
-button_font = pygame.font.Font(None, 36)
-color = (0, 0, 0)
-text_color = (255, 255, 255)
-
-buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
-buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
-
-
-buttonStart_clicked = False  # Track if button is clicked
-buttonExit_clicked = False  # Track if button is clicked
-
-# Load and scale the background image
-background = pygame.image.load("images/wp9689327.jpg")
-background = pygame.transform.scale(background, (canvasWidth, canvasHeight))
 
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
