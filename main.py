@@ -5,7 +5,6 @@ pygame.init()
 pygame.display.set_caption('Ascension')
 canvasWidth, canvasHeight = 600, 800
 screen = pygame.display.set_mode((canvasWidth, canvasHeight))
-screen.fill((255, 255, 255))
 
 # fps setting
 clock = pygame.time.Clock()
@@ -68,13 +67,8 @@ text_color = (255, 255, 255)
 buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
 buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
 
-
 buttonStart_clicked = False  # Track if button is clicked
 buttonExit_clicked = False  # Track if button is clicked
-
-# Load and scale the background image
-background = pygame.image.load("images/wp9689327.jpg")
-background = pygame.transform.scale(background, (canvasWidth, canvasHeight))
 
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
@@ -533,6 +527,34 @@ def updateCollisionList():
     for obs in movingObsList:
         collisionList.append(obs.obs)
 
+# Load and scale the backgroundMenuPage image
+backgroundMenuPage = pygame.image.load("images/menu.jpg")
+backgroundMenuPage = pygame.transform.scale(backgroundMenuPage, (canvasWidth, canvasHeight))
+
+def updateScreen():
+    global currentScreen
+    
+    if currentScreen == 0:
+        backgroundMap1 = pygame.image.load("images/map1.jpg")
+        backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap1, (0,0))
+    elif currentScreen == 1:
+        backgroundMap2 = pygame.image.load("images/map2.jpg")
+        backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap2, (0,0))
+    elif currentScreen == 2:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 3:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 4:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 5:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 6:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 7:
+        screen.blit(backgroundMenuPage, (0,0))
+        
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
@@ -542,13 +564,13 @@ storeStaticObs()
 running = True
 while running:
 
-    screen.blit(background, (0, 0))
+    screen.blit(backgroundMenuPage, (0, 0))
     eventHandler()
 
     # If the button was clicked, continue with game logic
     if buttonStart_clicked:
         # clear screen and redraw character at new position
-        screen.fill((255, 255, 255))  
+        updateScreen()  
         character = pygame.Rect(x, y, charWidth, charHeight)
         pygame.draw.rect(screen, "blue", character)
                 
