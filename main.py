@@ -81,13 +81,21 @@ def verticalMove():
             velY -= accelY
         if velY <= 0: # gravity is turned on when character stops moving up
             jumping = False
+<<<<<<< HEAD
     # gravity
+=======
+    
+>>>>>>> f1116a7 (pull)
     elif y + height < HEIGHT:
         velY += accelY
         y += velY
     else:
         velY = 1
+<<<<<<< HEAD
         y = HEIGHT - height # y coord equals to the top edge of the character box
+=======
+        y = HEIGHT - height - rect_height
+>>>>>>> f1116a7 (pull)
 
 #---------------------------------------------------------------------------------------------
 while running:
