@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 350.0, 0.0  # initial position
+x, y = 0, 0.0  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -70,13 +70,15 @@ buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, a
 buttonStart_clicked = False  # Track if button is clicked
 buttonExit_clicked = False  # Track if button is clicked
 
-# ---------------------------------------------------------------------- CHARACTER MECHANICS
+# -------------------------------------------------------------- EVENT HANDLER
+
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
+    global talkingToNPC, running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
                 
     # detects which events are occuring
     for event in pygame.event.get():
+        
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
@@ -99,7 +101,15 @@ def eventHandler():
                     jumping = True
                     velY  = jumpingPower
                     jumpingPower = 3
-
+                    
+        # during dialogue, press space to unpause the game    
+        if talkingToNPC:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    talkingToNPC = False
+                    
+# ---------------------------------------------------------------------- CHARACTER MECHANICS
+                
 # left and right character movement
 def horizontalMove():
     global x, storedVelX, velX
@@ -478,7 +488,7 @@ def storeMovingObs():
     for obs in addToMovingObsList:
         movingObsList.append(obs)
 
-# draws all obstacles stored in movingObsList and staticObsList
+# draws all stored obstacles 
 def drawObs():
     
     for obs in slippingObsList:
@@ -490,7 +500,6 @@ def drawObs():
     
     for obs in staticObsList[currentScreen]:
         obs.draw()
-        
 
 # # make obstacle slip like an ice floor
 # def slippingObsatcle():
@@ -527,6 +536,7 @@ def updateCollisionList():
     for obs in movingObsList:
         collisionList.append(obs.obs)
 
+# -------------------------------------------------------- Background
 # Load and scale the backgroundMenuPage image
 backgroundMenuPage = pygame.image.load("images/menu.jpg")
 backgroundMenuPage = pygame.transform.scale(backgroundMenuPage, (canvasWidth, canvasHeight))
@@ -554,12 +564,122 @@ def updateScreen():
         screen.blit(backgroundMenuPage, (0,0))
     elif currentScreen == 7:
         screen.blit(backgroundMenuPage, (0,0))
+# ----------------------------------------------------NPC
+npcCollisionList = []
+npcList = []
+talkingToNPC = False
+
+class NPC:
+    
+    # creates varables based on arguments
+    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY):
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+        self.color = color
+        self.dialogue = dialogue
+        self.fontSize = fontSize
+        self.fontColor = fontColor
+        self.textBoxColor = textBoxColor
+        self.dialogueX = dialogueX
+        self.dialogueY = dialogueY
+        self.talked = False
+        
+        # creates rectangle for npc
+        self.npc = pygame.Rect(self.x, self.y, self.width, self.height)
+        npcCollisionList.append(self.npc)
+        
+    # draws the npc
+    def draw(self):
+        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+    
+    # prints npc dialogue
+    def printDialogue(self):
+        
+        # seperates dialogue into individual lines
+        dialogueList = self.dialogue.split("\n")
+        
+        dialogueList.append('Press Space to Continue')
+        fontDialogue = pygame.font.Font(None, self.fontSize)
+        nextLineIncrement = self.fontSize
+        
+        for line in dialogueList:
+            # creates text dialogue
+            text = fontDialogue.render(line, True, self.fontColor)
+            
+            # creates text box background
+            textBox = text.get_rect(topleft=(self.dialogueX, self.dialogueY + nextLineIncrement))
+            
+            # prints them
+            pygame.draw.rect(screen, self.textBoxColor, textBox.inflate(10,10))
+            screen.blit(text,textBox)
+            
+            nextLineIncrement += self.fontSize
+            
+    def haveTheyTalked(self):
+        return self.talked
+    
+    def alreadyTalked(self):
+        self.talked = True
+    
+# draws all NPC
+def drawNPC():
+    for npc in npcList:
+        npc.draw()
+           
+def npcInteraction():
+    global talkingToNPC, character
+    
+    # checks which npc was hit
+    index = character.collidelist(npcCollisionList)
+    if index > -1:
+        npc = npcList[index]
+        
+        # if npc was not talked to previously
+        if npc.haveTheyTalked() == False:
+            talkingToNPC = True
+            
+            # prints out dialogue until space bar is clicked
+            # ensures the game is still running while character is paused  
+            while talkingToNPC:
+                eventHandler()
+                updateScreen()
+                drawNPC()
+                character = pygame.Rect(x, y, charWidth, charHeight)
+                pygame.draw.rect(screen, "blue", character)
+                npc.printDialogue()
+                verticalMove()
+                drawObs()
+                pygame.display.update()
+                
+                # if red x on window is clicked, close the game
+                if running == False:
+                    pygame.quit()
+                    sys.exit()
+    
+            npc.alreadyTalked()
+
+def storeNPC():
+
+    # make NPC with the following arguments:
+    # ( npc x position, npc y position, npc width, npc height, npc color,
+    #   dialogue, fontSize, fontColor,
+    #   textBoxColor, text x position, text y position )
+    
+    npc1 = NPC(100,700,30,50,'green', 'dialogue example', 20, 'white', 'black', 100, 100)
+    
+    # add npc to this list
+    npcListAddTo = [npc1]
+    
+    for npc in npcListAddTo:
+        npcList.append(npc)
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
-
+storeNPC()
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
@@ -570,16 +690,17 @@ while running:
     # If the button was clicked, continue with game logic
     if buttonStart_clicked:
         # clear screen and redraw character at new position
-        updateScreen()  
+        updateScreen()
+        drawNPC()
         character = pygame.Rect(x, y, charWidth, charHeight)
         pygame.draw.rect(screen, "blue", character)
-                
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
         calculateHorizontalDirection()
         drawObs()
-
+        npcInteraction()
+        
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
         buttonStart.draw(screen)
