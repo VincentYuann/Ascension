@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 0, 0.0  # initial position
+x, y = 450, 0.0  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -296,12 +296,14 @@ class staticObs:
     global collisionList
     
     # creates varables based on arguments
-    def __init__(self, x, y, width, height, color):
+    def __init__(self, x, y, width, height, imagePath):
         self.x = x
         self.y = y
         self.width = width
         self.height = height
-        self.color = color
+        self.image = pygame.image.load(imagePath)
+        self.image = pygame.transform.scale(self.image, (width, height))
+        self.rect = pygame.Rect(self.x, self.y, self.width, self.height)
         
         # creates rectangle for obstacle
         self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
@@ -310,7 +312,7 @@ class staticObs:
     def draw(self):
 
         # draws rectangle
-        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        screen.blit(self.image, (self.x, self.y))
 
 class movingObs:
     
@@ -419,7 +421,7 @@ def storeSlippingObs():
     
     # make obstacles with the following arguments:
     # (x, y, width, height, color)
-    obs1 = staticObs(200,600,600,40,"blue")
+    obs1 = staticObs(200,600,600,40,"images/slippery.png")
     
     # be sure to add the obs to this list
     addToSlippingObsList = [obs1]
@@ -435,37 +437,37 @@ def storeStaticObs() :
     # make obstacles with the following arguments:
     # (x, y, width, height, color)
     
-    floor = staticObs(0,760,600,40,"black")
-    obs1 = staticObs(500,500,30,10,"black")
-    obs2 = staticObs(678,300,50,10,"black")    
-    obs3 = staticObs(300,275,90,10,"black")
-    obs4 = staticObs(320,440,85,10,"black")
-    obs5 = staticObs(100,184,25,10,"black")    
-    obs6 = staticObs(150,382,45,10,"black")    
-    obs7 = staticObs(375,153,20,10,"black")
+    floor = staticObs(0,760,600,40,"images/platform.png")
+    obs1 = staticObs(500,500,40,35,"images/rock1.png")
+    obs2 = staticObs(678,300,50,35,"images/rock1.png")    
+    obs3 = staticObs(300,275,100,40,"images/rock1.png")
+    obs4 = staticObs(320,440,85,40,"images/rock1.png")
+    obs5 = staticObs(100,184,35,35,"images/smallRock.png")    
+    obs6 = staticObs(150,382,45,40,"images/rock1.png")    
+    obs7 = staticObs(450,153,35,35,"images/smallRock.png")
     screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
     # be sure to add the obs to this list
     for obs in screen0StaticObsList:
         staticObsList[0].append(obs)
     
-    obs8 = staticObs(500,500,30,10,"grey")
-    obs9 = staticObs(678,300,50,10,"grey")
-    obs10 = staticObs(300,275,90,10,"grey")
-    obs11 = staticObs(320,440,85,10,"grey")
-    obs12 = staticObs(100,184,25,10,"grey")
-    obs13 = staticObs(150,382,45,10,"grey")
-    obs14 = staticObs(375,153,20,10,"grey")
+    obs8 = staticObs(500,500,30,10,"images/menu.jpg")
+    obs9 = staticObs(678,300,50,10,"images/menu.jpg")
+    obs10 = staticObs(300,275,90,10,"images/menu.jpg")
+    obs11 = staticObs(320,440,85,10,"images/menu.jpg")
+    obs12 = staticObs(100,184,25,10,"images/menu.jpg")
+    obs13 = staticObs(150,382,45,10,"images/menu.jpg")
+    obs14 = staticObs(375,153,20,10,"images/menu.jpg")
     screen1StaticObsList = [obs8, obs9, obs10, obs11, obs12, obs13, obs14]
     for obs in screen1StaticObsList:
         staticObsList[1].append(obs)
     
-    obs15 = staticObs(500,500,30,10,"green")
-    obs16 = staticObs(678,300,50,10,"green")
-    obs17 = staticObs(300,275,90,10,"green")
-    obs18 = staticObs(320,440,85,10,"green")
-    obs19 = staticObs(100,184,25,10,"green")
-    obs20 = staticObs(150,382,45,10,"green")
-    obs21 = staticObs(375,153,20,10,"green")
+    obs15 = staticObs(500,500,30,10,"images/menu.jpg")
+    obs16 = staticObs(678,300,50,10,"images/menu.jpg")
+    obs17 = staticObs(300,275,90,10,"images/menu.jpg")
+    obs18 = staticObs(320,440,85,10,"images/menu.jpg")
+    obs19 = staticObs(100,184,25,10,"images/menu.jpg")
+    obs20 = staticObs(150,382,45,10,"images/menu.jpg")
+    obs21 = staticObs(375,153,20,10,"images/menu.jpg")
     screen2StaticObsList = [obs15, obs16, obs17, obs18, obs19, obs20, obs21]
     for obs in screen2StaticObsList:
         staticObsList[2].append(obs)
@@ -506,7 +508,7 @@ def drawObs():
 #     global x, y, velY, jumping, friction       
 #     rectX, rectH = 100, 550 # initial position
 #     rect = pygame.Surface((200, 15)) # size 50x50
-#     rect.fill("green") # color black
+#     rect.fill("images/menu.jpg") # color black
 #     
 #     # print platform
 #     screen.blit(rect, (rectX, rectH))
@@ -545,11 +547,11 @@ def updateScreen():
     global currentScreen
     
     if currentScreen == 0:
-        backgroundMap1 = pygame.image.load("images/map1.jpg")
+        backgroundMap1 = pygame.image.load("images/hell.png")
         backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap1, (0,0))
     elif currentScreen == 1:
-        backgroundMap2 = pygame.image.load("images/map2.jpg")
+        backgroundMap2 = pygame.image.load("images/menu.jpg")
         backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
     elif currentScreen == 2:
@@ -718,3 +720,4 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
+
