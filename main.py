@@ -3,7 +3,7 @@ pygame.init()
 
 # screen settings
 pygame.display.set_caption('Ascension')
-canvasWidth, canvasHeight = 600, 800
+canvasWidth, canvasHeight = 600.0, 800.0
 screen = pygame.display.set_mode((canvasWidth, canvasHeight))
 
 # fps setting
@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 450, 0.0  # initial position
+x, y = 10.0, canvasHeight - 150.0  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -137,7 +137,7 @@ def horizontalMove():
             charNewX += velX
     
     # the character can't go off-screen
-    charNewX = max(0, min(canvasWidth - charWidth, charNewX))
+    charNewX = max(0, min(canvasWidth - charWidth + 1, charNewX))
     
     futureChar = pygame.Rect(charNewX, y, charWidth, charHeight)
     if not horizontalCollisions(futureChar):
