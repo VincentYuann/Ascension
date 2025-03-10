@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 10.0, canvasHeight - 150.0  # initial position
+x, y = canvasWidth - charWidth - 10, canvasHeight - charHeight - 40  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -112,13 +112,14 @@ def eventHandler():
                 
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX, velX
+    global x, storedVelX
     charNewX = x
     
     keys = pygame.key.get_pressed()
     holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
     holdingRight = keys[pygame.K_d] or keys[pygame.K_RIGHT]
     
+    # store movement direction to use after releasing
     if charging:
         if holdingLeft:  
             storedVelX = -velX
@@ -127,9 +128,11 @@ def horizontalMove():
         else: 
             storedVelX = 0
     
+    # uses stored direction
     elif jumping or falling:
         charNewX += storedVelX
-
+    
+    # move left and right on ground
     else:
         if holdingLeft:
             charNewX -= velX
@@ -146,7 +149,7 @@ def horizontalMove():
 
 # checks if future player movement will hit obstacle horizontally and makes bounce in air
 def horizontalCollisions(newChar):
-    global x, velX, storedVelX, bounceCount
+    global x, storedVelX, bounceCount
     
     # player bounce off left or right canvas wall
     if (newChar.left <= 0 or newChar.right >= canvasWidth) and (jumping or falling):
@@ -165,7 +168,8 @@ def horizontalCollisions(newChar):
             x = obstacle.right + 1
         elif newChar.right > obstacle.left and newChar.right < obstacle.right:
             x = obstacle.left - charWidth - 1
-            
+        
+        # handles mid-air collisions
         if jumping or falling:
             if bounceCount < 1:
                 storedVelX *= bounceFactor
@@ -188,7 +192,7 @@ def verticalMove():
     if not falling:
         bounceCount = 0
     
-    # continuously charges jumping power when space is heldd
+    # continuously charges jumping power when space is held
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE] and not falling:
         charging = True
@@ -248,7 +252,7 @@ def verticalMove():
             falling = True
             velY = 0
     
-    if collision == True: # does not bounce horizontally after vertical collision
+    if collision == True: # cannot bounce horizontally after vertical collision
         bounceCount += 1
         
     if collision == False:
@@ -286,8 +290,8 @@ def calculateHorizontalDirection():
         
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
-slippingObsList = []
-movingObsList = []
+slippingObsList = [[], [], []]
+movingObsList = [[], [], []]
 staticObsList = [[], [], []]
 collisionList = []
 
@@ -422,12 +426,19 @@ def storeSlippingObs():
     # make obstacles with the following arguments:
     # (x, y, width, height, color)
     obs1 = staticObs(200,600,600,40,"images/slippery.png")
+    screen0SlippingObsList = [obs1]
+    for obs in screen0SlippingObsList:
+        slippingObsList[0].append(obs)
     
-    # be sure to add the obs to this list
-    addToSlippingObsList = [obs1]
+    obs2 = staticObs(200,600,600,40,"images/slippery.png")
+    screen1SlippingObsList = [obs2]
+    for obs in screen1SlippingObsList:
+        slippingObsList[1].append(obs)
     
-    for obs in addToSlippingObsList:
-        slippingObsList.append(obs)
+    obs3 = staticObs(200,600,600,40,"images/slippery.png")
+    screen2SlippingObsList = [obs3]
+    for obs in screen2SlippingObsList:
+        slippingObsList[2].append(obs)
     
 # stores and adds static obstacles to staticObsList
 def storeStaticObs() :
@@ -446,7 +457,6 @@ def storeStaticObs() :
     obs6 = staticObs(150,382,45,40,"images/rock1.png")    
     obs7 = staticObs(450,153,35,35,"images/smallRock.png")
     screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
-    # be sure to add the obs to this list
     for obs in screen0StaticObsList:
         staticObsList[0].append(obs)
     
@@ -483,24 +493,35 @@ def storeMovingObs():
     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
     obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen0MovingObsList = [obs1, obs2, obs3]
+    for obs in screen0MovingObsList:
+        movingObsList[0].append(obs)
     
-    addToMovingObsList = [obs1, obs2, obs3]
+    obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs6 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen1MovingObsList = [obs4, obs5, obs6]
+    for obs in screen1MovingObsList:
+        movingObsList[1].append(obs)
     
-    # be sure to add the obs to this list
-    for obs in addToMovingObsList:
-        movingObsList.append(obs)
+    obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen2MovingObsList = [obs7, obs8, obs9]
+    for obs in screen2MovingObsList:
+        movingObsList[2].append(obs)
 
 # draws all stored obstacles 
 def drawObs():
     
-    for obs in slippingObsList:
-        obs.draw()
-    
-    for obs in movingObsList:
+    for obs in movingObsList[currentScreen]:
         # calls draw() function in movingObs class
         obs.draw()
     
     for obs in staticObsList[currentScreen]:
+        obs.draw()
+    
+    for obs in slippingObsList[currentScreen]:
         obs.draw()
 
 # # make obstacle slip like an ice floor
@@ -531,11 +552,11 @@ def updateCollisionList():
     global collisionList
     
     collisionList = []  # clear list before adding new obstacles
-    for obs in slippingObsList:
+    for obs in slippingObsList[currentScreen]:
         collisionList.append(obs.obs)
     for obs in staticObsList[currentScreen]:
         collisionList.append(obs.obs)
-    for obs in movingObsList:
+    for obs in movingObsList[currentScreen]:
         collisionList.append(obs.obs)
 
 # -------------------------------------------------------- Background
