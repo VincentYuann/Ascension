@@ -3,9 +3,8 @@ pygame.init()
 
 # screen settings
 pygame.display.set_caption('Ascension')
-canvasWidth, canvasHeight = 600, 800
+canvasWidth, canvasHeight = 600.0, 800.0
 screen = pygame.display.set_mode((canvasWidth, canvasHeight))
-screen.fill((255, 255, 255))
 
 # fps setting
 clock = pygame.time.Clock()
@@ -13,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 350.0, 0.0  # initial position
+x, y = canvasWidth - charWidth - 10, canvasHeight - charHeight - 40  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -33,13 +32,53 @@ cookie = pygame.image.load("images/cookie.jpg")
 resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
 character = pygame.Rect(x, y, charWidth, charHeight)
 
-# ---------------------------------------------------------------------- CHARACTER MECHANICS
+# ---------------------------------------------------------------------- BUTTON MECHANICS
+# Create a Button class
+class Button:
+    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.color = color
+        self.text = text
+        self.font = font
+        self.text_color = text_color
+        self.alpha = alpha  # Transparency level (0 = fully transparent, 255 = fully opaque)
+
+        # Create a surface with per-pixel alpha
+        self.surface = pygame.Surface((width, height), pygame.SRCALPHA)
+        self.surface.fill((*color, alpha))  # Add alpha to color
+
+    def draw(self, screen):
+        # Draw the semi-transparent surface
+        screen.blit(self.surface, self.rect.topleft)
+
+        # Render and draw the text
+        text_surface = self.font.render(self.text, True, self.text_color)
+        text_rect = text_surface.get_rect(center=self.rect.center)
+        screen.blit(text_surface, text_rect)
+
+    def is_pressed(self, pos):
+        return self.rect.collidepoint(pos)
+
+# Create a button instance
+button_font = pygame.font.Font(None, 36)
+color = (0, 0, 0)
+text_color = (255, 255, 255)
+
+buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
+buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
+
+buttonStart_clicked = False  # Track if button is clicked
+buttonExit_clicked = False  # Track if button is clicked
+
+# -------------------------------------------------------------- EVENT HANDLER
+
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
+    global talkingToNPC, running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
                 
     # detects which events are occuring
     for event in pygame.event.get():
+        
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
@@ -62,16 +101,25 @@ def eventHandler():
                     jumping = True
                     velY  = jumpingPower
                     jumpingPower = 3
-
+                    
+        # during dialogue, press space to unpause the game    
+        if talkingToNPC:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    talkingToNPC = False
+                    
+# ---------------------------------------------------------------------- CHARACTER MECHANICS
+                
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX, velX
+    global x, storedVelX
     charNewX = x
     
     keys = pygame.key.get_pressed()
     holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
     holdingRight = keys[pygame.K_d] or keys[pygame.K_RIGHT]
     
+    # store movement direction to use after releasing
     if charging:
         if holdingLeft:  
             storedVelX = -velX
@@ -80,9 +128,11 @@ def horizontalMove():
         else: 
             storedVelX = 0
     
+    # uses stored direction
     elif jumping or falling:
         charNewX += storedVelX
-
+    
+    # move left and right on ground
     else:
         if holdingLeft:
             charNewX -= velX
@@ -90,7 +140,7 @@ def horizontalMove():
             charNewX += velX
     
     # the character can't go off-screen
-    charNewX = max(0, min(canvasWidth - charWidth, charNewX))
+    charNewX = max(0, min(canvasWidth - charWidth + 1, charNewX))
     
     futureChar = pygame.Rect(charNewX, y, charWidth, charHeight)
     if not horizontalCollisions(futureChar):
@@ -99,7 +149,7 @@ def horizontalMove():
 
 # checks if future player movement will hit obstacle horizontally and makes bounce in air
 def horizontalCollisions(newChar):
-    global x, velX, storedVelX, bounceCount
+    global x, storedVelX, bounceCount
     
     # player bounce off left or right canvas wall
     if (newChar.left <= 0 or newChar.right >= canvasWidth) and (jumping or falling):
@@ -118,7 +168,8 @@ def horizontalCollisions(newChar):
             x = obstacle.right + 1
         elif newChar.right > obstacle.left and newChar.right < obstacle.right:
             x = obstacle.left - charWidth - 1
-            
+        
+        # handles mid-air collisions
         if jumping or falling:
             if bounceCount < 1:
                 storedVelX *= bounceFactor
@@ -141,7 +192,7 @@ def verticalMove():
     if not falling:
         bounceCount = 0
     
-    # continuously charges jumping power when space is heldd
+    # continuously charges jumping power when space is held
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE] and not falling:
         charging = True
@@ -206,7 +257,7 @@ def verticalMove():
             falling = True
             velY = 0
     
-    if collision == True: # does not bounce horizontally after vertical collision
+    if collision == True: # cannot bounce horizontally after vertical collision
         bounceCount += 1
         
     if collision == False:
@@ -244,8 +295,8 @@ def calculateHorizontalDirection():
         
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
-slippingObsList = []
-movingObsList = []
+slippingObsList = [[], [], []]
+movingObsList = [[], [], []]
 staticObsList = [[], [], []]
 collisionList = []
 
@@ -254,12 +305,14 @@ class staticObs:
     global collisionList
     
     # creates varables based on arguments
-    def __init__(self, x, y, width, height, color):
+    def __init__(self, x, y, width, height, imagePath):
         self.x = x
         self.y = y
         self.width = width
         self.height = height
-        self.color = color
+        self.image = pygame.image.load(imagePath)
+        self.image = pygame.transform.scale(self.image, (width, height))
+        self.rect = pygame.Rect(self.x, self.y, self.width, self.height)
         
         # creates rectangle for obstacle
         self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
@@ -268,7 +321,7 @@ class staticObs:
     def draw(self):
 
         # draws rectangle
-        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        screen.blit(self.image, (self.x, self.y))
 
 class movingObs:
     
@@ -377,13 +430,20 @@ def storeSlippingObs():
     
     # make obstacles with the following arguments:
     # (x, y, width, height, color)
-    obs1 = staticObs(200,600,600,40,"blue")
+    obs1 = staticObs(200,600,600,40,"images/slippery.png")
+    screen0SlippingObsList = [obs1]
+    for obs in screen0SlippingObsList:
+        slippingObsList[0].append(obs)
     
-    # be sure to add the obs to this list
-    addToSlippingObsList = [obs1]
+    obs2 = staticObs(200,600,600,40,"images/slippery.png")
+    screen1SlippingObsList = [obs2]
+    for obs in screen1SlippingObsList:
+        slippingObsList[1].append(obs)
     
-    for obs in addToSlippingObsList:
-        slippingObsList.append(obs)
+    obs3 = staticObs(200,600,600,40,"images/slippery.png")
+    screen2SlippingObsList = [obs3]
+    for obs in screen2SlippingObsList:
+        slippingObsList[2].append(obs)
     
 # stores and adds static obstacles to staticObsList
 def storeStaticObs() :
@@ -393,37 +453,36 @@ def storeStaticObs() :
     # make obstacles with the following arguments:
     # (x, y, width, height, color)
     
-    floor = staticObs(0,760,600,40,"black")
-    obs1 = staticObs(500,500,30,10,"black")
-    obs2 = staticObs(678,300,50,10,"black")    
-    obs3 = staticObs(300,275,90,10,"black")
-    obs4 = staticObs(320,440,85,10,"black")
-    obs5 = staticObs(100,184,25,10,"black")    
-    obs6 = staticObs(150,382,45,10,"black")    
-    obs7 = staticObs(375,153,20,10,"black")
+    floor = staticObs(0,760,600,40,"images/platform.png")
+    obs1 = staticObs(500,500,40,35,"images/rock1.png")
+    obs2 = staticObs(678,300,50,35,"images/rock1.png")    
+    obs3 = staticObs(300,275,100,40,"images/rock1.png")
+    obs4 = staticObs(320,440,85,40,"images/rock1.png")
+    obs5 = staticObs(100,184,35,35,"images/smallRock.png")    
+    obs6 = staticObs(150,382,45,40,"images/rock1.png")    
+    obs7 = staticObs(450,153,35,35,"images/smallRock.png")
     screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
-    # be sure to add the obs to this list
     for obs in screen0StaticObsList:
         staticObsList[0].append(obs)
     
-    obs8 = staticObs(500,500,30,10,"grey")
-    obs9 = staticObs(678,300,50,10,"grey")
-    obs10 = staticObs(300,275,90,10,"grey")
-    obs11 = staticObs(320,440,85,10,"grey")
-    obs12 = staticObs(100,184,25,10,"grey")
-    obs13 = staticObs(150,382,45,10,"grey")
-    obs14 = staticObs(375,153,20,10,"grey")
+    obs8 = staticObs(500,500,30,10,"images/menu.jpg")
+    obs9 = staticObs(678,300,50,10,"images/menu.jpg")
+    obs10 = staticObs(300,275,90,10,"images/menu.jpg")
+    obs11 = staticObs(320,440,85,10,"images/menu.jpg")
+    obs12 = staticObs(100,184,25,10,"images/menu.jpg")
+    obs13 = staticObs(150,382,45,10,"images/menu.jpg")
+    obs14 = staticObs(375,153,20,10,"images/menu.jpg")
     screen1StaticObsList = [obs8, obs9, obs10, obs11, obs12, obs13, obs14]
     for obs in screen1StaticObsList:
         staticObsList[1].append(obs)
     
-    obs15 = staticObs(500,500,30,10,"green")
-    obs16 = staticObs(678,300,50,10,"green")
-    obs17 = staticObs(300,275,90,10,"green")
-    obs18 = staticObs(320,440,85,10,"green")
-    obs19 = staticObs(100,184,25,10,"green")
-    obs20 = staticObs(150,382,45,10,"green")
-    obs21 = staticObs(375,153,20,10,"green")
+    obs15 = staticObs(500,500,30,10,"images/menu.jpg")
+    obs16 = staticObs(678,300,50,10,"images/menu.jpg")
+    obs17 = staticObs(300,275,90,10,"images/menu.jpg")
+    obs18 = staticObs(320,440,85,10,"images/menu.jpg")
+    obs19 = staticObs(100,184,25,10,"images/menu.jpg")
+    obs20 = staticObs(150,382,45,10,"images/menu.jpg")
+    obs21 = staticObs(375,153,20,10,"images/menu.jpg")
     screen2StaticObsList = [obs15, obs16, obs17, obs18, obs19, obs20, obs21]
     for obs in screen2StaticObsList:
         staticObsList[2].append(obs)
@@ -439,33 +498,43 @@ def storeMovingObs():
     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
     obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen0MovingObsList = [obs1, obs2, obs3]
+    for obs in screen0MovingObsList:
+        movingObsList[0].append(obs)
     
-    addToMovingObsList = [obs1, obs2, obs3]
+    obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs6 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen1MovingObsList = [obs4, obs5, obs6]
+    for obs in screen1MovingObsList:
+        movingObsList[1].append(obs)
     
-    # be sure to add the obs to this list
-    for obs in addToMovingObsList:
-        movingObsList.append(obs)
+    obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen2MovingObsList = [obs7, obs8, obs9]
+    for obs in screen2MovingObsList:
+        movingObsList[2].append(obs)
 
-# draws all obstacles stored in movingObsList and staticObsList
+# draws all stored obstacles 
 def drawObs():
     
-    for obs in slippingObsList:
-        obs.draw()
-    
-    for obs in movingObsList:
+    for obs in movingObsList[currentScreen]:
         # calls draw() function in movingObs class
         obs.draw()
     
     for obs in staticObsList[currentScreen]:
         obs.draw()
-        
+    
+    for obs in slippingObsList[currentScreen]:
+        obs.draw()
 
 # # make obstacle slip like an ice floor
 # def slippingObsatcle():
 #     global x, y, velY, jumping, friction       
 #     rectX, rectH = 100, 550 # initial position
 #     rect = pygame.Surface((200, 15)) # size 50x50
-#     rect.fill("green") # color black
+#     rect.fill("images/menu.jpg") # color black
 #     
 #     # print platform
 #     screen.blit(rect, (rectX, rectH))
@@ -488,81 +557,178 @@ def updateCollisionList():
     global collisionList
     
     collisionList = []  # clear list before adding new obstacles
-    for obs in slippingObsList:
+    for obs in slippingObsList[currentScreen]:
         collisionList.append(obs.obs)
     for obs in staticObsList[currentScreen]:
         collisionList.append(obs.obs)
-    for obs in movingObsList:
+    for obs in movingObsList[currentScreen]:
         collisionList.append(obs.obs)
 
+# -------------------------------------------------------- Background
+# Load and scale the backgroundMenuPage image
+backgroundMenuPage = pygame.image.load("images/menu.jpg")
+backgroundMenuPage = pygame.transform.scale(backgroundMenuPage, (canvasWidth, canvasHeight))
+
+def updateScreen():
+    global currentScreen
+    
+    if currentScreen == 0:
+        backgroundMap1 = pygame.image.load("images/hell.png")
+        backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap1, (0,0))
+    elif currentScreen == 1:
+        backgroundMap2 = pygame.image.load("images/menu.jpg")
+        backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap2, (0,0))
+    elif currentScreen == 2:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 3:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 4:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 5:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 6:
+        screen.blit(backgroundMenuPage, (0,0))
+    elif currentScreen == 7:
+        screen.blit(backgroundMenuPage, (0,0))
+# ----------------------------------------------------NPC
+npcCollisionList = []
+npcList = []
+talkingToNPC = False
+
+class NPC:
+    
+    # creates varables based on arguments
+    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY):
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+        self.color = color
+        self.dialogue = dialogue
+        self.fontSize = fontSize
+        self.fontColor = fontColor
+        self.textBoxColor = textBoxColor
+        self.dialogueX = dialogueX
+        self.dialogueY = dialogueY
+        self.talked = False
+        
+        # creates rectangle for npc
+        self.npc = pygame.Rect(self.x, self.y, self.width, self.height)
+        npcCollisionList.append(self.npc)
+        
+    # draws the npc
+    def draw(self):
+        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+    
+    # prints npc dialogue
+    def printDialogue(self):
+        
+        # seperates dialogue into individual lines
+        dialogueList = self.dialogue.split("\n")
+        
+        dialogueList.append('Press Space to Continue')
+        fontDialogue = pygame.font.Font(None, self.fontSize)
+        nextLineIncrement = self.fontSize
+        
+        for line in dialogueList:
+            # creates text dialogue
+            text = fontDialogue.render(line, True, self.fontColor)
+            
+            # creates text box background
+            textBox = text.get_rect(topleft=(self.dialogueX, self.dialogueY + nextLineIncrement))
+            
+            # prints them
+            pygame.draw.rect(screen, self.textBoxColor, textBox.inflate(10,10))
+            screen.blit(text,textBox)
+            
+            nextLineIncrement += self.fontSize
+            
+    def haveTheyTalked(self):
+        return self.talked
+    
+    def alreadyTalked(self):
+        self.talked = True
+    
+# draws all NPC
+def drawNPC():
+    for npc in npcList:
+        npc.draw()
+           
+def npcInteraction():
+    global talkingToNPC, character
+    
+    # checks which npc was hit
+    index = character.collidelist(npcCollisionList)
+    if index > -1:
+        npc = npcList[index]
+        
+        # if npc was not talked to previously
+        if npc.haveTheyTalked() == False:
+            talkingToNPC = True
+            
+            # prints out dialogue until space bar is clicked
+            # ensures the game is still running while character is paused  
+            while talkingToNPC:
+                eventHandler()
+                updateScreen()
+                drawNPC()
+                character = pygame.Rect(x, y, charWidth, charHeight)
+                pygame.draw.rect(screen, "blue", character)
+                npc.printDialogue()
+                verticalMove()
+                drawObs()
+                pygame.display.update()
+                
+                # if red x on window is clicked, close the game
+                if running == False:
+                    pygame.quit()
+                    sys.exit()
+    
+            npc.alreadyTalked()
+
+def storeNPC():
+
+    # make NPC with the following arguments:
+    # ( npc x position, npc y position, npc width, npc height, npc color,
+    #   dialogue, fontSize, fontColor,
+    #   textBoxColor, text x position, text y position )
+    
+    npc1 = NPC(100,700,30,50,'green', 'dialogue example', 20, 'white', 'black', 100, 100)
+    
+    # add npc to this list
+    npcListAddTo = [npc1]
+    
+    for npc in npcListAddTo:
+        npcList.append(npc)
+        
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
-
-# Create a Button class
-class Button:
-    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128):
-        self.rect = pygame.Rect(x, y, width, height)
-        self.color = color
-        self.text = text
-        self.font = font
-        self.text_color = text_color
-        self.alpha = alpha  # Transparency level (0 = fully transparent, 255 = fully opaque)
-
-        # Create a surface with per-pixel alpha
-        self.surface = pygame.Surface((width, height), pygame.SRCALPHA)
-        self.surface.fill((*color, alpha))  # Add alpha to color
-
-    def draw(self, screen):
-        # Draw the semi-transparent surface
-        screen.blit(self.surface, self.rect.topleft)
-
-        # Render and draw the text
-        text_surface = self.font.render(self.text, True, self.text_color)
-        text_rect = text_surface.get_rect(center=self.rect.center)
-        screen.blit(text_surface, text_rect)
-
-    def is_pressed(self, pos):
-        return self.rect.collidepoint(pos)
-
-
-# Create a button instance
-button_font = pygame.font.Font(None, 36)
-color = (0, 0, 0)
-text_color = (255, 255, 255)
-
-buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
-buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
-
-
-buttonStart_clicked = False  # Track if button is clicked
-buttonExit_clicked = False  # Track if button is clicked
-
-# Load and scale the background image
-background = pygame.image.load("images/wp9689327.jpg")
-background = pygame.transform.scale(background, (canvasWidth, canvasHeight))
-
+storeNPC()
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
 
-    screen.blit(background, (0, 0))
+    screen.blit(backgroundMenuPage, (0, 0))
     eventHandler()
 
     # If the button was clicked, continue with game logic
     if buttonStart_clicked:
         # clear screen and redraw character at new position
-        screen.fill((255, 255, 255))  
+        updateScreen()
+        drawNPC()
         character = pygame.Rect(x, y, charWidth, charHeight)
         pygame.draw.rect(screen, "blue", character)
-                
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
         calculateHorizontalDirection()
         drawObs()
-
+        npcInteraction()
+        
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
         buttonStart.draw(screen)
@@ -580,3 +746,4 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
+
