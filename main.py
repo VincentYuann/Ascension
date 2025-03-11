@@ -165,8 +165,13 @@ def verticalMove():
     
     # gravity
     elif y + charHeight < canvasHeight:
-        velY += accelY 
-        charNewY += velY
+        # if player is not falling, keep velocity Y constant so it doesn't overcharge
+        if falling == False:
+            velY = 5
+            charNewY += velY
+        else:
+            velY += accelY 
+            charNewY += velY
         
     else:
         velY = 1
