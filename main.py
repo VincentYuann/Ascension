@@ -497,19 +497,19 @@ def storeMovingObs():
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
-    obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
-    obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
-    obs6 = movingObs(100,700,50,50,"red", 2, 400, 700)
-    screen1MovingObsList = [obs4, obs5, obs6]
-    for obs in screen1MovingObsList:
-        movingObsList[1].append(obs)
-    
-    obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
-    obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
-    obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
-    screen2MovingObsList = [obs7, obs8, obs9]
-    for obs in screen2MovingObsList:
-        movingObsList[2].append(obs)
+#     obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
+#     obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
+#     obs6 = movingObs(100,700,50,50,"red", 2, 400, 700)
+#     screen1MovingObsList = [obs4, obs5, obs6]
+#     for obs in screen1MovingObsList:
+#         movingObsList[1].append(obs)
+#     
+#     obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
+#     obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
+#     obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
+#     screen2MovingObsList = [obs7, obs8, obs9]
+#     for obs in screen2MovingObsList:
+#         movingObsList[2].append(obs)
 
 # draws all stored obstacles 
 def drawObs():
