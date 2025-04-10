@@ -1,117 +1,582 @@
-import pygame
-import sys
+import math, pygame, sys
 pygame.init()
 
-running = True
-
 # screen settings
-WIDTH, HEIGHT = 600, 800
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Ascension')
+canvasWidth, canvasHeight = 600, 800
+screen = pygame.display.set_mode((canvasWidth, canvasHeight))
 screen.fill((255, 255, 255))
-
-# character setting
-width, height = 2239 / 25, 1468 / 25  # size of character
-x, y = 400, HEIGHT - height  # initial position
-velX, velY, accelY = 5, 1, 0.1  # horizontal and vertical speed
-color = (0, 0, 0)  # character color
-
-# floor
-floor_x, floor_y = 0, 760
-rect_width, rect_height = 600, 40
-floor = (0, 0, 0) # color of the floor 
-
-# jump settings
-jumping = False
-jumpingPower = 0
 
 # fps setting
 clock = pygame.time.Clock()
 
+# ---------------------------------------------------------------------- CHARACTER VARIABLES
+# character setting
+charWidth, charHeight = 2239/25, 1468/25  # size of character
+x, y = 350.0, 0.0  # initial position
+prevX = 0
+direction = "still"
+velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
+color = (0, 0, 0)  # character color
+
+# initialize movement variables
+jumping = False
+jumpingPower = 0
+charging = False
+falling = False
+storedVelX = 0
+bounceFactor = -.7
+bounceCount = 0
+
 # image character
 cookie = pygame.image.load("images/cookie.jpg")
-resizedCookie = pygame.transform.scale(cookie, (width, height))
+resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
+character = pygame.Rect(x, y, charWidth, charHeight)
 
+# ---------------------------------------------------------------------- BUTTON MECHANICS
+# Create a Button class
+class Button:
+    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.color = color
+        self.text = text
+        self.font = font
+        self.text_color = text_color
+        self.alpha = alpha  # Transparency level (0 = fully transparent, 255 = fully opaque)
+
+        # Create a surface with per-pixel alpha
+        self.surface = pygame.Surface((width, height), pygame.SRCALPHA)
+        self.surface.fill((*color, alpha))  # Add alpha to color
+
+    def draw(self, screen):
+        # Draw the semi-transparent surface
+        screen.blit(self.surface, self.rect.topleft)
+
+        # Render and draw the text
+        text_surface = self.font.render(self.text, True, self.text_color)
+        text_rect = text_surface.get_rect(center=self.rect.center)
+        screen.blit(text_surface, text_rect)
+
+    def is_pressed(self, pos):
+        return self.rect.collidepoint(pos)
+
+# Create a button instance
+button_font = pygame.font.Font(None, 36)
+color = (0, 0, 0)
+text_color = (255, 255, 255)
+
+buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
+buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
+
+
+buttonStart_clicked = False  # Track if button is clicked
+buttonExit_clicked = False  # Track if button is clicked
+
+# Load and scale the background image
+background = pygame.image.load("images/wp9689327.jpg")
+background = pygame.transform.scale(background, (canvasWidth, canvasHeight))
+
+# ---------------------------------------------------------------------- CHARACTER MECHANICS
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global running, jumpingPower, jumping, velY
-
+    global running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
+                
     # detects which events are occuring
     for event in pygame.event.get():
         # closes the window when pressed x
         if event.type == pygame.QUIT:
             running = False
-
-        # starts the jump charging when space is pressed
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE and not jumping:
-                jumpingPower = 5
-
-        # jumps when space is released
-        if event.type == pygame.KEYUP and not jumping:
-            if event.key == pygame.K_SPACE:
-                jumping = True
-                velY = jumpingPower
+        elif event.type == pygame.MOUSEBUTTONDOWN and not buttonStart_clicked and not buttonExit_clicked:
+            # Check if the button is clicked
+            if buttonStart.is_pressed(event.pos):
+                buttonStart_clicked = True  # Button Start has been clicked
+            elif buttonExit.is_pressed(event.pos):
+                buttonExit_clicked = True # Button Exit has been clicked
+         
+        if falling == False: 
+            # starts the jump charging when space is pressed
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE and not jumping:
+                    jumpingPower = 3
+       
+            # jumps when space is released
+            if event.type == pygame.KEYUP and not jumping:
+                if event.key == pygame.K_SPACE:
+                    jumping = True
+                    velY  = jumpingPower
+                    jumpingPower = 3
 
 # left and right character movement
 def horizontalMove():
-    global x, velX
-
-    # player input events
+    global x, storedVelX, velX
+    charNewX = x
+    
     keys = pygame.key.get_pressed()
-    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # move left, decrease x
-        x -= velX
-    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < WIDTH - width: # move right, increase x
-        x += velX
+    holdingLeft = keys[pygame.K_a] or keys[pygame.K_LEFT]
+    holdingRight = keys[pygame.K_d] or keys[pygame.K_RIGHT]
+    
+    if charging:
+        if holdingLeft:  
+            storedVelX = -velX
+        elif holdingRight:  
+            storedVelX = velX
+        else: 
+            storedVelX = 0
+    
+    elif jumping or falling:
+        charNewX += storedVelX
 
+    else:
+        if holdingLeft:
+            charNewX -= velX
+        elif holdingRight:
+            charNewX += velX
+    
+    # the character can't go off-screen
+    charNewX = max(0, min(canvasWidth - charWidth, charNewX))
+    
+    futureChar = pygame.Rect(charNewX, y, charWidth, charHeight)
+    if not horizontalCollisions(futureChar):
+        # if there are no collisions, player can move to new position
+        x = charNewX
+
+# checks if future player movement will hit obstacle horizontally and makes bounce in air
+def horizontalCollisions(newChar):
+    global x, velX, storedVelX, bounceCount
+    
+    # player bounce off left or right canvas wall
+    if (newChar.left <= 0 or newChar.right >= canvasWidth) and (jumping or falling):
+        if bounceCount < 1:
+            storedVelX *= bounceFactor # reduce and reverse velocity, apply bounce
+            bounceCount += 1
+        else:
+            storedVelX = 0 # stop horizontal movement on second collision (can only bounce once)
+    
+    # if the player hits an obstacle horizontally
+    index = newChar.collidelist(collisionList)
+    if index > -1:
+        obstacle = collisionList[index]
+        # checks if collision was left or right
+        if newChar.left < obstacle.right and newChar.left > obstacle.left:
+            x = obstacle.right + 1
+        elif newChar.right > obstacle.left and newChar.right < obstacle.right:
+            x = obstacle.left - charWidth - 1
+            
+        if jumping or falling:
+            if bounceCount < 1:
+                storedVelX *= bounceFactor
+                bounceCount += 1
+            else:
+                storedVelX = 0 # stop horizontal movement on second collision (can only bounce once)
+        return True
+        
+    return False
+
+currentScreen = 0
+maxScreens = 7
 # applies jumping and gravity
 def verticalMove():
-    global jumpingPower, jumping, velY, accelY, height, HEIGHT, y
+    global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen, bounceCount
+    
+    charNewY = y
+    collision = False
 
+    if not falling:
+        bounceCount = 0
+    
     # continuously charges jumping power when space is heldd
     keys = pygame.key.get_pressed()
-    if keys[pygame.K_SPACE]:
-        if jumpingPower < 10:
-            jumpingPower += 0.05
+    if keys[pygame.K_SPACE] and not falling:
+        charging = True
+        if jumpingPower < 14:
+            jumpingPower += .3
+    
+    # automatically perform jump when fully charged
+    if jumpingPower >= 14 and not falling:
+        jumping = True
+        velY = jumpingPower
+        jumpingPower = 3
 
     # turns off gravity while jumping
-    if jumping == True:
-        y -= velY
-        if velY > 0: # gradually slows the jump
-            velY -= accelY
-        if velY <= 0: # gravity is turned on when character stops moving up
+    if jumping:
+        charging = False
+        falling = True
+        charNewY -= velY
+        velY -= accelY 
+        if velY <= 0:
             jumping = False
-<<<<<<< HEAD
-    # gravity
-=======
     
->>>>>>> f1116a7 (pull)
-    elif y + height < HEIGHT:
-        velY += accelY
-        y += velY
+    # gravity
+    elif y + charHeight < canvasHeight:
+        if not falling:
+            velY = 0
+        else:
+            velY += accelY 
+            charNewY += velY
+            
+    # character reaches the bottom of the ground and stops
     else:
         velY = 1
-<<<<<<< HEAD
-        y = HEIGHT - height # y coord equals to the top edge of the character box
-=======
-        y = HEIGHT - height - rect_height
->>>>>>> f1116a7 (pull)
+        charNewY = canvasHeight - charHeight # y coord equals to the top edge of the character box
+        falling = False
+        
+    # checks for vertical collisions
+    newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
+    index = newChar.collidelist(collisionList)
+    if index > -1:
 
-#---------------------------------------------------------------------------------------------
+        obstacle = collisionList[index]
+        collision = True
+        falling = False
+                
+        # checks if collision was above or be low
+        if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+            
+            # check if its a slipping obstacle
+            if index < len(slippingObsList):
+                y = obstacle.top - charHeight + 1
+                
+                # slip direction based on character direction
+                if direction == "right":
+                    x += 2 * velX
+                elif direction == "left":
+                    x -= 2 * velX
+            else:
+                y = obstacle.top - charHeight + 1
+                falling = True
+
+        elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
+            falling = True
+            velY = 0
+    
+    if collision == True: # does not bounce horizontally after vertical collision
+        bounceCount += 1
+        
+    if collision == False:
+        y = charNewY
+    
+    if y < 0:
+        if currentScreen < maxScreens:
+            currentScreen += 1
+            y = canvasHeight - charHeight  # move y to bottom of new screen
+            updateCollisionList()
+            
+    elif y + charHeight >= canvasHeight:
+        if currentScreen > 0:
+            currentScreen -= 1
+            y = 0  # move y to top of previous screen
+            updateCollisionList()
+
+def updatePrevXLocation():
+    global prevX, x
+    
+    prevX = x
+
+# finds if character moving left or right
+def calculateHorizontalDirection():
+    global x, direction, prevX
+
+    changeInX = x - prevX
+    
+    if changeInX > 0:
+        direction = "right"
+    elif changeInX < 0:
+        direction = "left"
+    else:
+        direction = "still"
+        
+#---------------------------------------------------------------------------------- OBSTACLES
+# list storing moving obstacles
+slippingObsList = []
+movingObsList = []
+staticObsList = [[], [], []]
+collisionList = []
+
+class staticObs:
+    
+    global collisionList
+    
+    # creates varables based on arguments
+    def __init__(self, x, y, width, height, color):
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+        self.color = color
+        
+        # creates rectangle for obstacle
+        self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
+    # draws the rectangle and its movement
+    def draw(self):
+
+        # draws rectangle
+        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+
+class movingObs:
+    
+    global collisionList
+    
+    # creates varables based on arguments
+    def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY):
+        self.height = height
+        self.width = width
+        self.speed = speed
+        self.initialX = initialX
+        self.initialY = initialY
+        self.color = color
+        self.finalX = finalX
+        self.finalY = finalY
+        self.x = initialX
+        self.y = initialY
+        
+        if initialX > finalX:
+            self.moveLeft = True
+        else:
+            self.moveLeft = False
+            
+        if initialY > finalY:
+            self.moveUp = True
+        else:
+            self.moveUp = False
+        
+        # creates rectangle for obstacle
+        self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
+    
+    # draws the rectangle and its movement
+    def draw(self):
+        
+        collisionList.remove(self.obs)
+        self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
+        
+        # draws rectangle
+        pygame.draw.rect(screen, self.color, self.obs)
+        
+        # horizontal obstacle movement
+        if self.initialX > self.finalX:
+            
+            if self.moveLeft == True: 
+                # moves left if current position is to the right of final position
+                if self.x > self.finalX:
+                    self.x -= self.speed
+                else:
+                    self.moveLeft = False      
+            else:
+                # moves right if current position is to the left of final position
+                if self.x < self.initialX:
+                    self.x += self.speed
+                else:
+                    self.moveLeft = True
+                    
+        else:
+            if self.moveLeft == False: 
+                # moves right if current position is to the left of final position
+                if self.x < self.finalX:
+                    self.x += self.speed
+                else:
+                    self.moveLeft = True      
+            else:
+                # moves left if current position is to the right of final position
+                if self.x > self.initialX:
+                    self.x -= self.speed
+                else:
+                    self.moveLeft = False
+        
+        # vertical obstacle movement
+        if self.initialY > self.finalY:
+            
+            if self.moveUp == True:
+                # moves up if current position is below final position
+                if self.y > self.finalY:
+                    self.y -= self.speed
+                else:
+                    self.moveUp = False      
+            else:
+                # moves down if current position above final position
+                if self.y < self.initialY:
+                    self.y += self.speed
+                else:
+                    self.moveUp = True
+                    
+        else:
+            if self.moveUp == False:
+                # moves down if current position above final position
+                if self.y < self.finalY:
+                    self.y += self.speed
+                else:
+                    self.moveUp = True      
+            else:
+                # moves up if current position is below final position
+                if self.y > self.initialY:
+                    self.y -= self.speed
+                else:
+                    self.moveUp = False
+
+# stores and adds slipping obstacles to slippingObsList
+def storeSlippingObs():
+    global slippingObsList
+    
+    # make obstacles with the following arguments:
+    # (x, y, width, height, color)
+    obs1 = staticObs(200,600,600,40,"blue")
+    
+    # be sure to add the obs to this list
+    addToSlippingObsList = [obs1]
+    
+    for obs in addToSlippingObsList:
+        slippingObsList.append(obs)
+    
+# stores and adds static obstacles to staticObsList
+def storeStaticObs() :
+    
+    global staticObsList
+    
+    # make obstacles with the following arguments:
+    # (x, y, width, height, color)
+    
+    floor = staticObs(0,760,600,40,"black")
+    obs1 = staticObs(500,500,30,10,"black")
+    obs2 = staticObs(678,300,50,10,"black")    
+    obs3 = staticObs(300,275,90,10,"black")
+    obs4 = staticObs(320,440,85,10,"black")
+    obs5 = staticObs(100,184,25,10,"black")    
+    obs6 = staticObs(150,382,45,10,"black")    
+    obs7 = staticObs(375,153,20,10,"black")
+    screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
+    # be sure to add the obs to this list
+    for obs in screen0StaticObsList:
+        staticObsList[0].append(obs)
+    
+    obs8 = staticObs(500,500,30,10,"grey")
+    obs9 = staticObs(678,300,50,10,"grey")
+    obs10 = staticObs(300,275,90,10,"grey")
+    obs11 = staticObs(320,440,85,10,"grey")
+    obs12 = staticObs(100,184,25,10,"grey")
+    obs13 = staticObs(150,382,45,10,"grey")
+    obs14 = staticObs(375,153,20,10,"grey")
+    screen1StaticObsList = [obs8, obs9, obs10, obs11, obs12, obs13, obs14]
+    for obs in screen1StaticObsList:
+        staticObsList[1].append(obs)
+    
+    obs15 = staticObs(500,500,30,10,"green")
+    obs16 = staticObs(678,300,50,10,"green")
+    obs17 = staticObs(300,275,90,10,"green")
+    obs18 = staticObs(320,440,85,10,"green")
+    obs19 = staticObs(100,184,25,10,"green")
+    obs20 = staticObs(150,382,45,10,"green")
+    obs21 = staticObs(375,153,20,10,"green")
+    screen2StaticObsList = [obs15, obs16, obs17, obs18, obs19, obs20, obs21]
+    for obs in screen2StaticObsList:
+        staticObsList[2].append(obs)
+    
+# stores and adds moving obstacles to movingObsList
+def storeMovingObs():
+    
+    global movingObsList
+    
+    # make obstacles with the following arguments:
+    # (initialX, initialY, width, height, color, speed, finalX, finalY)
+    
+    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    
+    addToMovingObsList = [obs1, obs2, obs3]
+    
+    # be sure to add the obs to this list
+    for obs in addToMovingObsList:
+        movingObsList.append(obs)
+
+# draws all obstacles stored in movingObsList and staticObsList
+def drawObs():
+    
+    for obs in slippingObsList:
+        obs.draw()
+    
+    for obs in movingObsList:
+        # calls draw() function in movingObs class
+        obs.draw()
+    
+    for obs in staticObsList[currentScreen]:
+        obs.draw()
+        
+
+# # make obstacle slip like an ice floor
+# def slippingObsatcle():
+#     global x, y, velY, jumping, friction       
+#     rectX, rectH = 100, 550 # initial position
+#     rect = pygame.Surface((200, 15)) # size 50x50
+#     rect.fill("green") # color black
+#     
+#     # print platform
+#     screen.blit(rect, (rectX, rectH))
+#     
+#     slow = friction
+#     # character stays on the platform and slips when pressed a or d
+#     if (x + charWidth >= 100 and x <= 300 ) and (y + charHeight >= 550 and y - charWidth <= 525) and jumping == False:
+#         y = 500
+#         keys = pygame.key.get_pressed()
+#         if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
+#             eventHandler()
+#         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
+#             slow = slow + (friction + .1)
+#             x -= 3*velX + slow
+#         if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
+#             slow = slow + (friction + .1)
+#             x += 3*velX - slow
+
+def updateCollisionList():
+    global collisionList
+    
+    collisionList = []  # clear list before adding new obstacles
+    for obs in slippingObsList:
+        collisionList.append(obs.obs)
+    for obs in staticObsList[currentScreen]:
+        collisionList.append(obs.obs)
+    for obs in movingObsList:
+        collisionList.append(obs.obs)
+
+# --------------------------------------------------------------------- INITIAL FUNCTION CALLS
+storeSlippingObs()
+storeMovingObs()
+storeStaticObs()
+
+# ---------------------------------------------------------------------------------- GAME LOOP
+running = True
 while running:
+
+    screen.blit(background, (0, 0))
     eventHandler()
-    horizontalMove()
-    verticalMove()
 
-    # clear screen and redraw character at new position
-    screen.fill((255, 255, 255))  
-    pygame.draw.rect(screen, floor, (floor_x, floor_y, rect_width, rect_height))  
-    screen.blit(resizedCookie, (x, y))  # prints character coordinate (x,y) on screen
+    # If the button was clicked, continue with game logic
+    if buttonStart_clicked:
+        # clear screen and redraw character at new position
+        screen.fill((255, 255, 255))  
+        character = pygame.Rect(x, y, charWidth, charHeight)
+        pygame.draw.rect(screen, "blue", character)
+                
+        updatePrevXLocation()
+        horizontalMove()
+        verticalMove()
+        calculateHorizontalDirection()
+        drawObs()
 
-    clock.tick(120) # controls movement on a set fps
-    pygame.display.update() # show updated screen
+    # Only draw the button if it hasn't been clicked
+    if not buttonStart_clicked:
+        buttonStart.draw(screen)
+        buttonExit.draw(screen)
+    
+    # If exit button has been clicked, end the game
+    if buttonExit_clicked:
+        pygame.quit()
+        sys.exit()
+
+
+    clock.tick(120)  # controls movement on a set fps
+    pygame.display.update()  # show updated
 
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
-
