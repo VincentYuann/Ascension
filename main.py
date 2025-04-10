@@ -174,6 +174,7 @@ def horizontalCollisions(newChar):
 
 currentScreen = 0
 maxScreens = 7
+
 # applies jumping and gravity
 def verticalMove():
     global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen, bounceCount
