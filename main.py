@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = canvasWidth - charWidth - 10, canvasHeight - charHeight - 40  # initial position
+x, y = canvasWidth - charWidth - 450, canvasHeight - charHeight - 600  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -213,16 +213,11 @@ def verticalMove():
         velY -= accelY 
         if velY <= 0:
             jumping = False
-    
-    # gravity
-    elif y + charHeight < canvasHeight:
+            
+    # gravity      
+    else:
         velY += accelY 
         charNewY += velY
-        
-    else:
-        velY = 1
-        charNewY = canvasHeight - charHeight # y coord equals to the top edge of the character box
-        falling = False
         
     # checks for vertical collisions
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
@@ -233,8 +228,11 @@ def verticalMove():
         collision = True
         falling = False
                 
-        # checks if collision was above or be low
+        # checks if collision was above or below
         if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+           
+            # no gravity when on top of obstacle
+            velY = 0
             
             # check if its a slipping obstacle
             if index < len(slippingObsList):
@@ -251,6 +249,7 @@ def verticalMove():
         elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
             falling = True
             velY = 0
+
     
     if collision == True: # cannot bounce horizontally after vertical collision
         bounceCount += 1
