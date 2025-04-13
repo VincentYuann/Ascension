@@ -438,6 +438,7 @@ def storeSlippingObs():
     screen2SlippingObsList = [obs3]
     for obs in screen2SlippingObsList:
         slippingObsList[2].append(obs)
+
     
 # stores and adds static obstacles to staticObsList
 def storeStaticObs() :
@@ -447,7 +448,7 @@ def storeStaticObs() :
     # make obstacles with the following arguments:
     # (x, y, width, height, color)
     
-    floor = staticObs(0,760,600,40,"images/platform.png")
+    floor = staticObs(0,760,600,40,"images/platform3.png")
     obs1 = staticObs(500,500,40,35,"images/rock1.png")
     obs2 = staticObs(678,300,50,35,"images/rock1.png")    
     obs3 = staticObs(300,275,100,40,"images/rock1.png")
@@ -489,12 +490,12 @@ def storeMovingObs():
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
     
-    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
-    obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
-    obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
-    screen0MovingObsList = [obs1, obs2, obs3]
-    for obs in screen0MovingObsList:
-        movingObsList[0].append(obs)
+#     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
+#     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
+#     obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
+#     screen0MovingObsList = [obs1, obs2, obs3]
+#     for obs in screen0MovingObsList:
+#         movingObsList[0].append(obs)
     
 #     obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
 #     obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
@@ -732,7 +733,6 @@ while running:
     if buttonExit_clicked:
         pygame.quit()
         sys.exit()
-
 
     clock.tick(120)  # controls movement on a set fps
     pygame.display.update()  # show updated
