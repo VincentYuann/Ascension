@@ -317,7 +317,6 @@ class staticObs:
         
         # creates rectangle for obstacle
         self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
-        collisionList.append(self.obs)
     # draws the rectangle and its movement
     def draw(self):
 
@@ -353,7 +352,6 @@ class movingObs:
         
         # creates rectangle for obstacle
         self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
-        collisionList.append(self.obs)
     
     # draws the rectangle and its movement
     def draw(self):
