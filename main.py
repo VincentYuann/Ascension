@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/25, 1468/25  # size of character
-x, y = 50, 50  # initial position
+x, y = 500, 50  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -441,10 +441,11 @@ def storeSlippingObs():
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
     
-#     obs2 = staticObs(200,600,600,40,"images/platform3.png")
-#     screen1SlippingObsList = [obs2]
-#     for obs in screen1SlippingObsList:
-#         slippingObsList[1].append(obs)
+    m2so1 = staticObs(330,100,50,370,"images/platform3.png")
+    m2so2 = staticObs(520,250,80,40,"images/platform3.png")
+    screen1SlippingObsList = [m2so1, m2so2]
+    for obs in screen1SlippingObsList:
+        slippingObsList[1].append(obs)
 #     
 #     obs3 = staticObs(200,600,600,40,"images/slippery.png")
 #     screen2SlippingObsList = [obs3]
@@ -477,26 +478,30 @@ def storeStaticObs() :
         staticObsList[0].append(obs)
     
     # map 2
-    obs8 = staticObs(500,500,100,10,"images/rock1.png")
-    obs9 = staticObs(678,300,50,10,"images/menu.jpg")
-    obs10 = staticObs(300,275,90,10,"images/menu.jpg")
-    obs11 = staticObs(320,440,85,10,"images/menu.jpg")
-    obs12 = staticObs(100,184,25,10,"images/menu.jpg")
-    obs13 = staticObs(150,382,45,10,"images/menu.jpg")
-    obs14 = staticObs(375,153,20,10,"images/menu.jpg")
-    screen1StaticObsList = [obs8, obs9, obs10, obs11, obs12, obs13, obs14]
+    # L shape obstacles (land of them!)
+    m2o1 = staticObs(170,770,120,30,"images/rock1.png") 
+    m2o2 = staticObs(300,620,40,180,"images/menu.jpg")
+    # other statics
+    m2o3 = staticObs(180,440,150,30,"images/menu.jpg") 
+    m2o4 = staticObs(200,0,30,250,"images/menu.jpg") # hanging rectangle
+    m2o5 = staticObs(460,80,20,25,"images/menu.jpg") # little square
+    m2o6 = staticObs(0,60,100,30,"images/menu.jpg")
+    # roof
+    m2o7 = staticObs(200,0,400,5,"images/menu.jpg")
+
+    screen1StaticObsList = [m2o1, m2o2, m2o3, m2o4, m2o5, m2o6, m2o7]
     for obs in screen1StaticObsList:
         staticObsList[1].append(obs)
     
     # map 3
-    obs15 = staticObs(500,500,30,10,"images/menu.jpg")
-    obs16 = staticObs(678,300,50,10,"images/menu.jpg")
-    obs17 = staticObs(300,275,90,10,"images/menu.jpg")
-    obs18 = staticObs(320,440,85,10,"images/menu.jpg")
-    obs19 = staticObs(100,184,25,10,"images/menu.jpg")
-    obs20 = staticObs(150,382,45,10,"images/menu.jpg")
-    obs21 = staticObs(375,153,20,10,"images/menu.jpg")
-    screen2StaticObsList = [obs15, obs16, obs17, obs18, obs19, obs20, obs21]
+    obs16 = staticObs(500,500,30,10,"images/menu.jpg")
+    obs17 = staticObs(678,300,50,10,"images/menu.jpg")
+    obs18 = staticObs(300,275,90,10,"images/menu.jpg")
+    obs19 = staticObs(320,440,85,10,"images/menu.jpg")
+    obs20 = staticObs(100,184,25,10,"images/menu.jpg")
+    obs21 = staticObs(150,382,45,10,"images/menu.jpg")
+    obs22 = staticObs(375,153,20,10,"images/menu.jpg")
+    screen2StaticObsList = [obs16, obs17, obs18, obs19, obs20, obs21, obs22]
     for obs in screen2StaticObsList:
         staticObsList[2].append(obs)
     
@@ -518,13 +523,12 @@ def storeMovingObs():
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
-#     obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
-#     obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
-#     obs6 = movingObs(100,700,50,50,"red", 2, 400, 700)
-#     screen1MovingObsList = [obs4, obs5, obs6]
-#     for obs in screen1MovingObsList:
-#         movingObsList[1].append(obs)
-#     
+    m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380)
+    m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450)
+    screen1MovingObsList = [m2mo1, m2mo2]
+    for obs in screen1MovingObsList:
+        movingObsList[1].append(obs)
+     
 #     obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
 #     obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
 #     obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
