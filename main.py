@@ -230,23 +230,30 @@ def verticalMove():
     if index > -1:
 
         obstacle = collisionList[index]
+        obstacleObject = collisionObjectList[index]
         collision = True
         falling = False
                 
-        # checks if collision was above or be low
+        # checks if collision was above or below
         if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
             
+            y = obstacle.top - charHeight + 1
+            
+            # check for moving obstacle
+            if isinstance(obstacleObject, movingObs):
+                if obstacleObject.moveLeft == True:
+                    x -= obstacleObject.speed
+                elif obstacleObject.moveLeft == False:
+                    x += obstacleObject.speed
+                
             # check if its a slipping obstacle
-            if index < len(slippingObsList):
-                y = obstacle.top - charHeight + 1
+            if index < len(slippingObsList[currentScreen]):
                 
                 # slip direction based on character direction
                 if direction == "right":
                     x += 2 * velX
                 elif direction == "left":
                     x -= 2 * velX
-            else:
-                y = obstacle.top - charHeight + 1
 
         elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
             falling = True
@@ -294,6 +301,7 @@ slippingObsList = [[], [], []]
 movingObsList = [[], [], []]
 staticObsList = [[], [], []]
 collisionList = []
+collisionObjectList = []
 
 class staticObs:
     
@@ -430,10 +438,10 @@ def storeSlippingObs():
     # (x, y, width, height, image)
     
     # map 1
-#     obs1 = staticObs(200,600,600,40,"images/slippery.png")
-#     screen0SlippingObsList = [obs1]
-#     for obs in screen0SlippingObsList:
-#         slippingObsList[0].append(obs)
+    obs1 = staticObs(200,600,600,40,"images/slippery.png")
+    screen0SlippingObsList = [obs1]
+    for obs in screen0SlippingObsList:
+        slippingObsList[0].append(obs)
     
 #     obs2 = staticObs(200,600,600,40,"images/platform3.png")
 #     screen1SlippingObsList = [obs2]
@@ -505,12 +513,12 @@ def storeMovingObs():
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
     
-#     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
-#     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
-#     obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
-#     screen0MovingObsList = [obs1, obs2, obs3]
-#     for obs in screen0MovingObsList:
-#         movingObsList[0].append(obs)
+    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
+    obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
+    screen0MovingObsList = [obs1, obs2, obs3]
+    for obs in screen0MovingObsList:
+        movingObsList[0].append(obs)
     
 #     obs4 = movingObs(200,100,50,50,"red", 1, 200, 300)
 #     obs5 = movingObs(200,200,50,50,"red", 1, 300, 200)
@@ -564,15 +572,19 @@ def drawObs():
 #             x += 3*velX - slow
 
 def updateCollisionList():
-    global collisionList
+    global collisionList, collisionObjectList
     
-    collisionList = []  # clear list before adding new obstacles
+    collisionList = []  # clear list of rects before adding new obstacles
+    collisionObjectList = []  # list of obstacle instances
     for obs in slippingObsList[currentScreen]:
         collisionList.append(obs.obs)
+        collisionObjectList.append(obs)
     for obs in staticObsList[currentScreen]:
         collisionList.append(obs.obs)
+        collisionObjectList.append(obs)
     for obs in movingObsList[currentScreen]:
         collisionList.append(obs.obs)
+        collisionObjectList.append(obs)
 
 # -------------------------------------------------------- Background
 # Load and scale the backgroundMenuPage image
@@ -718,6 +730,7 @@ storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
 storeNPC()
+updateCollisionList()
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
@@ -755,4 +768,3 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
-
