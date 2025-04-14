@@ -215,14 +215,10 @@ def verticalMove():
             jumping = False
     
     # gravity
-    elif y + charHeight < canvasHeight:
+    else:
         velY += accelY 
         charNewY += velY
-        
-    else:
-        velY = 1
-        charNewY = canvasHeight - charHeight # y coord equals to the top edge of the character box
-        falling = False
+
         
     # checks for vertical collisions
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
@@ -236,6 +232,8 @@ def verticalMove():
                 
         # checks if collision was above or below
         if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
+            
+            velY = 0
             
             y = obstacle.top - charHeight + 1
             
