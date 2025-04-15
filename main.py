@@ -437,7 +437,6 @@ def storeSlippingObs():
     
     # map 1
     obs1 = staticObs(150, 260, 120, 15, "images/slippery.png")
-
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
