@@ -436,7 +436,12 @@ def storeSlippingObs():
     # (x, y, width, height, image)
     
     # map 1
+<<<<<<< HEAD
     obs1 = staticObs(200,600,600,40,"images/slippery.png")
+=======
+    obs1 = staticObs(150, 260, 120, 15, "images/slippery.png")
+
+>>>>>>> 5205027 (changed map 1's obstacles and moved it around)
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
@@ -466,13 +471,13 @@ def storeStaticObs() :
     
     # map 1
     floor = staticObs(0,760,600,40,"images/platform3.png")
-    obs1 = staticObs(500,500,40,35,"images/rock1.png")
-    obs2 = staticObs(678,300,50,35,"images/rock1.png")    
-    obs3 = staticObs(300,275,100,40,"images/rock1.png")
-    obs4 = staticObs(320,440,85,40,"images/rock1.png")
-    obs5 = staticObs(100,184,35,35,"images/smallRock.png")    
-    obs6 = staticObs(150,382,45,40,"images/rock1.png")    
-    obs7 = staticObs(450,153,35,35,"images/smallRock.png")
+    obs1 = staticObs(350, 660, 100, 20, "images/rock1.png")
+    obs2 = staticObs(100, 580, 100, 20, "images/rock1.png")   
+    obs3 = staticObs(450, 500, 100, 20, "images/rock1.png")
+    obs4 = staticObs(200, 420, 100, 20, "images/rock1.png")
+    obs5 = staticObs(350, 340, 40, 20, "images/smallRock.png")  
+    obs6 = staticObs(400, 180, 100, 20, "images/rock1.png")  
+    obs7 = staticObs(250, 100, 100, 25, "images/smallRock.png")
     screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
     for obs in screen0StaticObsList:
         staticObsList[0].append(obs)
@@ -517,9 +522,13 @@ def storeMovingObs():
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
     
     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
+<<<<<<< HEAD
     obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
     obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
     screen0MovingObsList = [obs1, obs2, obs3]
+=======
+    screen0MovingObsList = [obs1]
+>>>>>>> 5205027 (changed map 1's obstacles and moved it around)
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
