@@ -436,12 +436,8 @@ def storeSlippingObs():
     # (x, y, width, height, image)
     
     # map 1
-<<<<<<< HEAD
-    obs1 = staticObs(200,600,600,40,"images/slippery.png")
-=======
     obs1 = staticObs(150, 260, 120, 15, "images/slippery.png")
 
->>>>>>> 5205027 (changed map 1's obstacles and moved it around)
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
@@ -522,13 +518,7 @@ def storeMovingObs():
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
     
     obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
-<<<<<<< HEAD
-    obs2 = movingObs(200,200,50,50,"red", 1, 300, 200)
-    obs3 = movingObs(100,700,50,50,"red", 2, 400, 700)
-    screen0MovingObsList = [obs1, obs2, obs3]
-=======
     screen0MovingObsList = [obs1]
->>>>>>> 5205027 (changed map 1's obstacles and moved it around)
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
