@@ -11,7 +11,7 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
-charWidth, charHeight = 2239/25, 1468/25  # size of character
+charWidth, charHeight = 2239/30, 1468/27  # size of character
 x, y = 500, 50  # initial position
 prevX = 0
 direction = "still"
@@ -180,7 +180,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 1
+currentScreen = 2
 maxScreens = 7
 # applies jumping and gravity
 def verticalMove():
@@ -494,13 +494,13 @@ def storeStaticObs() :
         staticObsList[1].append(obs)
     
     # map 3
-    obs16 = staticObs(500,500,30,10,"images/menu.jpg")
-    obs17 = staticObs(678,300,50,10,"images/menu.jpg")
-    obs18 = staticObs(300,275,90,10,"images/menu.jpg")
-    obs19 = staticObs(320,440,85,10,"images/menu.jpg")
-    obs20 = staticObs(100,184,25,10,"images/menu.jpg")
-    obs21 = staticObs(150,382,45,10,"images/menu.jpg")
-    obs22 = staticObs(375,153,20,10,"images/menu.jpg")
+    obs16 = staticObs(500,500,35,30,"images/sandBlock.png")
+    obs17 = staticObs(678,300,55,30,"images/sandBlock.png")
+    obs18 = staticObs(300,275,95,30,"images/sandBlock.png")
+    obs19 = staticObs(320,440,90,30,"images/sandBlock.png")
+    obs20 = staticObs(100,184,30,30,"images/sandBlock.png")
+    obs21 = staticObs(150,382,50,30,"images/sandBlock.png")
+    obs22 = staticObs(375,153,25,30,"images/sandBlock.png")
     screen2StaticObsList = [obs16, obs17, obs18, obs19, obs20, obs21, obs22]
     for obs in screen2StaticObsList:
         staticObsList[2].append(obs)
@@ -603,7 +603,9 @@ def updateScreen():
         backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
     elif currentScreen == 2:
-        screen.blit(backgroundMenuPage, (0,0))
+        backgroundMap3 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap3, (0,0))
     elif currentScreen == 3:
         screen.blit(backgroundMenuPage, (0,0))
     elif currentScreen == 4:
