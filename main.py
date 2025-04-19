@@ -494,13 +494,13 @@ def storeStaticObs() :
         staticObsList[1].append(obs)
     
     # map 3
-    obs16 = staticObs(500,500,35,30,"images/sandBlock.png")
-    obs17 = staticObs(678,300,55,30,"images/sandBlock.png")
-    obs18 = staticObs(300,275,95,30,"images/sandBlock.png")
-    obs19 = staticObs(320,440,90,30,"images/sandBlock.png")
-    obs20 = staticObs(100,184,30,30,"images/sandBlock.png")
-    obs21 = staticObs(150,382,50,30,"images/sandBlock.png")
-    obs22 = staticObs(375,153,25,30,"images/sandBlock.png")
+    obs16 = staticObs(500,500,35,50,"images/sandBlock.png")
+    obs17 = staticObs(678,300,55,50,"images/sandBlock.png")
+    obs18 = staticObs(300,275,95,50,"images/sandBlock.png")
+    obs19 = staticObs(320,440,90,50,"images/sandBlock.png")
+    obs20 = staticObs(100,184,30,50,"images/sandBlock.png")
+    obs21 = staticObs(150,382,50,50,"images/sandBlock.png")
+    obs22 = staticObs(375,153,25,50,"images/sandBlock.png")
     screen2StaticObsList = [obs16, obs17, obs18, obs19, obs20, obs21, obs22]
     for obs in screen2StaticObsList:
         staticObsList[2].append(obs)
