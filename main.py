@@ -493,17 +493,25 @@ def storeStaticObs() :
     for obs in screen1StaticObsList:
         staticObsList[1].append(obs)
     
-    # map 3
-    obs16 = staticObs(500,500,35,50,"images/sandBlock.png")
-    obs17 = staticObs(678,300,55,50,"images/sandBlock.png")
-    obs18 = staticObs(300,275,95,50,"images/sandBlock.png")
-    obs19 = staticObs(320,440,90,50,"images/sandBlock.png")
-    obs20 = staticObs(100,184,30,50,"images/sandBlock.png")
-    obs21 = staticObs(150,382,50,50,"images/sandBlock.png")
-    obs22 = staticObs(375,153,25,50,"images/sandBlock.png")
-    screen2StaticObsList = [obs16, obs17, obs18, obs19, obs20, obs21, obs22]
-    for obs in screen2StaticObsList:
-        staticObsList[2].append(obs)
+    # map 3 obstacle #
+    m3o1 = staticObs(300, 400, 50, 30, "images/sandBlock.png")
+    m3o2 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
+    m3o3 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
+    m3o4 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
+    m3o5 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
+    m3o6 = staticObs(700, 200, 70, 50, "images/sandBlock.png") 
+    m3o7 = staticObs(50, 300, 30, 200, "images/sandBlock.png")
+  
+    # automates adding obstacles for map 3
+    m3objExists = True
+    i = 1
+    while m3objExists:
+        m3obj = locals().get(f'm3o{i}')
+        if m3obj:
+            staticObsList[2].append(m3obj)
+            i += 1
+        else:
+            m3objExists = False
     
 # stores and adds moving obstacles to movingObsList
 def storeMovingObs():
@@ -521,18 +529,31 @@ def storeMovingObs():
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
+    # map 2
     m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380)
     m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450)
     screen1MovingObsList = [m2mo1, m2mo2]
     for obs in screen1MovingObsList:
         movingObsList[1].append(obs)
      
-#     obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
-#     obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
-#     obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
-#     screen2MovingObsList = [obs7, obs8, obs9]
-#     for obs in screen2MovingObsList:
-#         movingObsList[2].append(obs)
+    # map 3
+    m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400)
+    m3mo2 = movingObs(200,225,25,50,"red", 1, 500, 225)
+    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700)
+    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700)
+    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200)
+    
+    # automates adding obstacles for map 3
+    m3objExists = True
+    i = 1
+    while m3objExists:
+        m3obj = locals().get(f'm3mo{i}')
+        if m3obj:
+            movingObsList[2].append(m3obj)
+            i += 1
+        else:
+            m3objExists = False
+    
 
 # draws all stored obstacles 
 def drawObs():
