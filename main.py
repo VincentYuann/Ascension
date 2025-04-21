@@ -583,7 +583,7 @@ def storeMovingObs():
     screen3MovingObsList = [one, two]
     for obs in screen3MovingObsList:
         movingObsList[3].append(obs)
-        
+
 # draws all stored obstacles 
 def drawObs():
     
