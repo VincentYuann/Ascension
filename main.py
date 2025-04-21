@@ -12,7 +12,7 @@ clock = pygame.time.Clock()
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/30, 1468/27  # size of character
-x, y = 500, 50  # initial position
+x, y = 430, 40  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -180,7 +180,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 0
+currentScreen = 2
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -317,6 +317,7 @@ class staticObs:
         
         # creates rectangle for obstacle
         self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
     # draws the rectangle and its movement
     def draw(self):
 
@@ -352,6 +353,7 @@ class movingObs:
         
         # creates rectangle for obstacle
         self.obs = pygame.Rect(self.x, self.y, self.width, self.height)
+        collisionList.append(self.obs)
     
     # draws the rectangle and its movement
     def draw(self):
@@ -438,13 +440,24 @@ def storeSlippingObs():
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
+<<<<<<< HEAD
     
     m2so1 = staticObs(330,100,50,370,"images/brickLong.png")
     m2so2 = staticObs(520,250,80,40,"images/brick1.png")
+=======
+    # map 2
+    m2so1 = staticObs(330,100,50,370,"images/platform3.png")
+    m2so2 = staticObs(520,250,80,40,"images/platform3.png")
+>>>>>>> 28632d8 (added obstacles to map 4)
     screen1SlippingObsList = [m2so1, m2so2]
     for obs in screen1SlippingObsList:
         slippingObsList[1].append(obs)
-#     
+    # map 4
+    slip = staticObs(350, 600, 70, 500, "images/sandBlock.png")
+    screen0SlippingObsList = [slip]
+    for obs in screen0SlippingObsList:
+        slippingObsList[3].append(obs)
+
 #     obs3 = staticObs(200,600,600,40,"images/slippery.png")
 #     screen2SlippingObsList = [obs3]
 #     for obs in screen2SlippingObsList:
@@ -491,7 +504,7 @@ def storeStaticObs() :
     for obs in screen1StaticObsList:
         staticObsList[1].append(obs)
     
-    # map 3 obstacle #
+    # map 3
     m3o1 = staticObs(300, 400, 50, 30, "images/sandBlock.png")
     m3o2 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
     m3o3 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
@@ -499,6 +512,7 @@ def storeStaticObs() :
     m3o5 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
     m3o6 = staticObs(700, 200, 70, 50, "images/sandBlock.png") 
     m3o7 = staticObs(50, 300, 30, 200, "images/sandBlock.png")
+    m3o8 = staticObs(350, 0, 50, 30, "images/sandBlock.png") 
   
     # automates adding obstacles for map 3
     m3objExists = True
@@ -510,6 +524,17 @@ def storeStaticObs() :
             i += 1
         else:
             m3objExists = False
+    
+    # map 4
+    right1 = staticObs(550, 300, 80, 500, "images/sandBlock.png")
+    right2 = staticObs(550, 55, 80, 110, "images/sandBlock.png")
+    left1 = staticObs(0, 300, 30, 50, "images/sandBlock.png")
+    left2 = staticObs(100, 700, 80, 30, "images/sandBlock.png")
+    left3 = staticObs(220, 400, 20, 100, "images/sandBlock.png")
+    left4 = staticObs(150, 200, 20, 60, "images/sandBlock.png")
+    screen3StaticObsList = [right1, left1, left2, left3, left4, right2]
+    for obs in screen3StaticObsList:
+        staticObsList[3].append(obs)
     
 # stores and adds moving obstacles to movingObsList
 def storeMovingObs():
@@ -552,7 +577,13 @@ def storeMovingObs():
         else:
             m3objExists = False
     
-
+    # map 4
+    one = movingObs(400,400,30,90,"red", 3.5, 450, 400)
+    two = movingObs(470,700,30,90,"red", 3.5, 520, 750)
+    screen3MovingObsList = [one, two]
+    for obs in screen3MovingObsList:
+        movingObsList[3].append(obs)
+        
 # draws all stored obstacles 
 def drawObs():
     
@@ -626,7 +657,9 @@ def updateScreen():
         backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap3, (0,0))
     elif currentScreen == 3:
-        screen.blit(backgroundMenuPage, (0,0))
+        backgroundMap4 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap4 = pygame.transform.scale(backgroundMap4, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap4, (0,0))
 # ----------------------------------------------------NPC
 npcCollisionList = []
 npcList = []
