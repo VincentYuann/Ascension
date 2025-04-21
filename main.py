@@ -180,8 +180,8 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 2
-maxScreens = 7
+currentScreen = 0
+maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
     global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen, bounceCount
@@ -430,7 +430,7 @@ def storeSlippingObs():
     global slippingObsList
 
     # resets list for that screen
-    slippingObsList = [[], [], [], [], [], [], [], []]
+    slippingObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
     # (x, y, width, height, image)
@@ -459,7 +459,7 @@ def storeStaticObs() :
     global staticObsList
     
     # resets list for that screen
-    staticObsList = [[], [], [], [], [], [], [], []]
+    staticObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
     # (x, y, width, height, image)
@@ -519,7 +519,7 @@ def storeMovingObs():
     global movingObsList
 
     # resets list for that screen
-    movingObsList = [[], [], [], [], [], [], [], []]
+    movingObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
@@ -628,14 +628,6 @@ def updateScreen():
         backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap3, (0,0))
     elif currentScreen == 3:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 4:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 5:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 6:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 7:
         screen.blit(backgroundMenuPage, (0,0))
 # ----------------------------------------------------NPC
 npcCollisionList = []
