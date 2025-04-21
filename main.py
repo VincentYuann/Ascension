@@ -180,7 +180,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 0
+currentScreen = 1
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -441,8 +441,8 @@ def storeSlippingObs():
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
     
-    m2so1 = staticObs(330,100,50,370,"images/platform3.png")
-    m2so2 = staticObs(520,250,80,40,"images/platform3.png")
+    m2so1 = staticObs(330,100,50,370,"images/brickLong.png")
+    m2so2 = staticObs(520,250,80,40,"images/brick1.png")
     screen1SlippingObsList = [m2so1, m2so2]
     for obs in screen1SlippingObsList:
         slippingObsList[1].append(obs)
@@ -472,22 +472,22 @@ def storeStaticObs() :
     obs4 = staticObs(200, 420, 100, 20, "images/rock1.png")
     obs5 = staticObs(350, 340, 40, 20, "images/smallRock.png")  
     obs6 = staticObs(400, 180, 100, 20, "images/rock1.png")  
-    obs7 = staticObs(250, 100, 100, 25, "images/smallRock.png")
+    obs7 = staticObs(250, 100, 100, 25, "images/rock1.png")
     screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
     for obs in screen0StaticObsList:
         staticObsList[0].append(obs)
     
     # map 2
     # L shape obstacles (land of them!)
-    m2o1 = staticObs(170,770,120,30,"images/rock1.png") 
-    m2o2 = staticObs(300,620,40,180,"images/menu.jpg")
+    m2o1 = staticObs(170,770,120,30,"images/brick1.png") 
+    m2o2 = staticObs(300,620,40,180,"images/brickLong1.png")
     # other statics
-    m2o3 = staticObs(180,440,150,30,"images/menu.jpg") 
-    m2o4 = staticObs(200,0,30,250,"images/menu.jpg") # hanging rectangle
-    m2o5 = staticObs(460,80,20,25,"images/menu.jpg") # little square
-    m2o6 = staticObs(0,60,100,30,"images/menu.jpg")
+    m2o3 = staticObs(180,440,150,30,"images/brick1.png") 
+    m2o4 = staticObs(200,0,30,250,"images/brickLong1.png") # hanging rectangle
+    m2o5 = staticObs(460,80,20,25,"images/brick1.png") # little square
+    m2o6 = staticObs(0,60,100,30,"images/brick1.png")
     # roof
-    m2o7 = staticObs(200,0,400,5,"images/menu.jpg")
+    m2o7 = staticObs(200,0,400,5,"images/brickRoof.png")
 
     screen1StaticObsList = [m2o1, m2o2, m2o3, m2o4, m2o5, m2o6, m2o7]
     for obs in screen1StaticObsList:
@@ -620,7 +620,7 @@ def updateScreen():
         backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap1, (0,0))
     elif currentScreen == 1:
-        backgroundMap2 = pygame.image.load("images/menu.jpg")
+        backgroundMap2 = pygame.image.load("images/sewers.png")
         backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
     elif currentScreen == 2:
