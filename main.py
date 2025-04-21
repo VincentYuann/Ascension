@@ -527,7 +527,7 @@ def storeStaticObs() :
     
     # map 4
     right1 = staticObs(550, 300, 80, 500, "images/sandBlock.png")
-    right2 = staticObs(550, 55, 80, 110, "images/sandBlock.png")
+    right2 = staticObs(550, 55, 80, 120, "images/sandBlock.png")
     left1 = staticObs(0, 300, 30, 50, "images/sandBlock.png")
     left2 = staticObs(100, 700, 80, 30, "images/sandBlock.png")
     left3 = staticObs(220, 400, 20, 100, "images/sandBlock.png")
