@@ -504,9 +504,7 @@ def storeStaticObs() :
     m3o3 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
     m3o4 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
     m3o5 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
-    m3o6 = staticObs(700, 200, 70, 50, "images/sandBlock.png") 
-    m3o7 = staticObs(50, 300, 30, 200, "images/sandBlock.png")
-    m3o8 = staticObs(350, 0, 50, 30, "images/sandBlock.png") 
+    m3o6 = staticObs(50, 300, 30, 200, "images/longSand.png")
   
     # automates adding obstacles for map 3
     m3objExists = True
