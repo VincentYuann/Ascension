@@ -11,8 +11,13 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
+<<<<<<< HEAD
 charWidth, charHeight = 2239/30, 1468/26  # size of character
 x, y = 500, 50  # initial position
+=======
+charWidth, charHeight = 2239/30, 1468/27  # size of character
+x, y = 430, 40  # initial position
+>>>>>>> 39865a6b7124a494e625695b786321d36e5c07e4
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
@@ -180,8 +185,8 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 1
-maxScreens = 7
+currentScreen = 2
+maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
     global jumpingPower, jumping, velY, y, charging, falling, x, charWidth, charHeight, currentScreen, bounceCount
@@ -430,7 +435,7 @@ def storeSlippingObs():
     global slippingObsList
 
     # resets list for that screen
-    slippingObsList = [[], [], [], [], [], [], [], []]
+    slippingObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
     # (x, y, width, height, image)
@@ -440,13 +445,18 @@ def storeSlippingObs():
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
-    
+    # map 2
     m2so1 = staticObs(330,100,50,370,"images/platform3.png")
     m2so2 = staticObs(520,250,80,40,"images/platform3.png")
     screen1SlippingObsList = [m2so1, m2so2]
     for obs in screen1SlippingObsList:
         slippingObsList[1].append(obs)
-#     
+    # map 4
+    slip = staticObs(350, 600, 70, 500, "images/sandBlock.png")
+    screen0SlippingObsList = [slip]
+    for obs in screen0SlippingObsList:
+        slippingObsList[3].append(obs)
+
 #     obs3 = staticObs(200,600,600,40,"images/slippery.png")
 #     screen2SlippingObsList = [obs3]
 #     for obs in screen2SlippingObsList:
@@ -459,7 +469,7 @@ def storeStaticObs() :
     global staticObsList
     
     # resets list for that screen
-    staticObsList = [[], [], [], [], [], [], [], []]
+    staticObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
     # (x, y, width, height, image)
@@ -494,16 +504,36 @@ def storeStaticObs() :
         staticObsList[1].append(obs)
     
     # map 3
-    obs16 = staticObs(500,500,30,10,"images/menu.jpg")
-    obs17 = staticObs(678,300,50,10,"images/menu.jpg")
-    obs18 = staticObs(300,275,90,10,"images/menu.jpg")
-    obs19 = staticObs(320,440,85,10,"images/menu.jpg")
-    obs20 = staticObs(100,184,25,10,"images/menu.jpg")
-    obs21 = staticObs(150,382,45,10,"images/menu.jpg")
-    obs22 = staticObs(375,153,20,10,"images/menu.jpg")
-    screen2StaticObsList = [obs16, obs17, obs18, obs19, obs20, obs21, obs22]
-    for obs in screen2StaticObsList:
-        staticObsList[2].append(obs)
+    m3o1 = staticObs(300, 400, 50, 30, "images/sandBlock.png")
+    m3o2 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
+    m3o3 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
+    m3o4 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
+    m3o5 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
+    m3o6 = staticObs(700, 200, 70, 50, "images/sandBlock.png") 
+    m3o7 = staticObs(50, 300, 30, 200, "images/sandBlock.png")
+    m3o8 = staticObs(350, 0, 50, 30, "images/sandBlock.png") 
+  
+    # automates adding obstacles for map 3
+    m3objExists = True
+    i = 1
+    while m3objExists:
+        m3obj = locals().get(f'm3o{i}')
+        if m3obj:
+            staticObsList[2].append(m3obj)
+            i += 1
+        else:
+            m3objExists = False
+    
+    # map 4
+    right1 = staticObs(550, 300, 80, 500, "images/sandBlock.png")
+    right2 = staticObs(550, 55, 80, 120, "images/sandBlock.png")
+    left1 = staticObs(0, 300, 30, 50, "images/sandBlock.png")
+    left2 = staticObs(100, 700, 80, 30, "images/sandBlock.png")
+    left3 = staticObs(220, 400, 20, 100, "images/sandBlock.png")
+    left4 = staticObs(150, 200, 20, 60, "images/sandBlock.png")
+    screen3StaticObsList = [right1, left1, left2, left3, left4, right2]
+    for obs in screen3StaticObsList:
+        staticObsList[3].append(obs)
     
 # stores and adds moving obstacles to movingObsList
 def storeMovingObs():
@@ -511,7 +541,7 @@ def storeMovingObs():
     global movingObsList
 
     # resets list for that screen
-    movingObsList = [[], [], [], [], [], [], [], []]
+    movingObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY)
@@ -521,19 +551,38 @@ def storeMovingObs():
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
+    # map 2
     m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380)
     m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450)
     screen1MovingObsList = [m2mo1, m2mo2]
     for obs in screen1MovingObsList:
         movingObsList[1].append(obs)
      
-#     obs7 = movingObs(200,100,50,50,"red", 1, 200, 300)
-#     obs8 = movingObs(200,200,50,50,"red", 1, 300, 200)
-#     obs9 = movingObs(100,700,50,50,"red", 2, 400, 700)
-#     screen2MovingObsList = [obs7, obs8, obs9]
-#     for obs in screen2MovingObsList:
-#         movingObsList[2].append(obs)
-
+    # map 3
+    m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400)
+    m3mo2 = movingObs(200,225,25,50,"red", 1, 500, 225)
+    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700)
+    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700)
+    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200)
+    
+    # automates adding obstacles for map 3
+    m3objExists = True
+    i = 1
+    while m3objExists:
+        m3obj = locals().get(f'm3mo{i}')
+        if m3obj:
+            movingObsList[2].append(m3obj)
+            i += 1
+        else:
+            m3objExists = False
+    
+    # map 4
+    one = movingObs(400,400,30,90,"red", 3.5, 450, 400)
+    two = movingObs(470,700,30,90,"red", 3.5, 520, 750)
+    screen3MovingObsList = [one, two]
+    for obs in screen3MovingObsList:
+        movingObsList[3].append(obs)
+        
 # draws all stored obstacles 
 def drawObs():
     
@@ -603,17 +652,13 @@ def updateScreen():
         backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
     elif currentScreen == 2:
-        screen.blit(backgroundMenuPage, (0,0))
+        backgroundMap3 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap3, (0,0))
     elif currentScreen == 3:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 4:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 5:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 6:
-        screen.blit(backgroundMenuPage, (0,0))
-    elif currentScreen == 7:
-        screen.blit(backgroundMenuPage, (0,0))
+        backgroundMap4 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap4 = pygame.transform.scale(backgroundMap4, (canvasWidth, canvasHeight))
+        screen.blit(backgroundMap4, (0,0))
 # ----------------------------------------------------NPC
 npcCollisionList = []
 npcList = []
