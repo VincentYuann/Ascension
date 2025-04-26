@@ -713,7 +713,7 @@ class NPC:
         self.dialogueX = dialogueX
         self.dialogueY = dialogueY
         self.talked = False
-        self.spriteSheet = pygame.image.load(spriteSheet)
+        self.spriteSheet = pygame.image.load(f'images/{spriteSheet}')
         self.counter = 0
         self.npcNum = npcNum
         
