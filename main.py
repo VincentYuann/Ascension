@@ -659,10 +659,48 @@ npcCollisionList = []
 npcList = []
 talkingToNPC = False
 
+
+# draws NPC sprite. controls sprite animation.
+def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
+    
+    npc = npcList[npcNum - 1]
+    counter = npc.getCounter()
+    
+    # sprite animation for npc 1 (first map)
+    if npcNum == 1:
+        
+        if counter < 250:
+            screen.blit(spriteSheet, (x - 100, y - 125), (0, 0, 320, 320) )
+        elif counter < 500:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320, 0, 320, 320) )
+        elif counter < 520:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320 * 2, 0, 320, 320) )
+        elif counter < 540:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320 * 3, 0, 320, 320) )
+        elif counter < 580:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320 * 4, 0, 320, 320) )
+        elif counter < 900:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320, 0, 320, 320) )
+            
+        if counter == 899:
+            npc.resetCounter()
+    
+    # for npc2
+    elif npcNum == 2:
+        pass
+    
+    # for npc3
+    elif npcNum == 3:
+        pass
+    
+    # for npc4
+    elif npcNum == 4:
+        pass
+
 class NPC:
     
     # creates varables based on arguments
-    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY):
+    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY, npcNum, spriteSheet):
         self.x = x
         self.y = y
         self.width = width
@@ -675,6 +713,9 @@ class NPC:
         self.dialogueX = dialogueX
         self.dialogueY = dialogueY
         self.talked = False
+        self.spriteSheet = pygame.image.load(spriteSheet)
+        self.counter = 0
+        self.npcNum = npcNum
         
         # creates rectangle for npc
         self.npc = pygame.Rect(self.x, self.y, self.width, self.height)
@@ -682,7 +723,20 @@ class NPC:
         
     # draws the npc
     def draw(self):
-        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        
+        # hitbox
+        if self.color != 'clear':
+            pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        
+        # calls the function to animate the sprite
+        drawNPCSprite(self.npcNum, self.spriteSheet, self.counter, self.x, self.y)
+        self.counter += 1
+    
+    def getCounter(self):
+        return self.counter
+    
+    def resetCounter(self):
+        self.counter = 0
     
     # prints npc dialogue
     def printDialogue(self):
@@ -755,9 +809,9 @@ def storeNPC():
     # make NPC with the following arguments:
     # ( npc x position, npc y position, npc width, npc height, npc color,
     #   dialogue, fontSize, fontColor,
-    #   textBoxColor, text x position, text y position )
+    #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
-    npc1 = NPC(100,700,30,50,'green', 'dialogue example', 20, 'white', 'black', 100, 100)
+    npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
     
     # add npc to this list
     npcListAddTo = [npc1]
