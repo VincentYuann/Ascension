@@ -15,7 +15,7 @@ charWidth, charHeight = 2239/30, 1468/27  # size of character
 x, y = 430, 40  # initial position
 prevX = 0
 direction = "still"
-velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
+velX, velY, accelY, friction = 4.5, 4, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
 # initialize movement variables
@@ -263,13 +263,13 @@ def verticalMove():
     if collision == False:
         y = charNewY
     
-    if y < 0:
+    if y + .9 * charHeight < 0:
         if currentScreen < maxScreens:
             currentScreen += 1
             y = canvasHeight - charHeight  # move y to bottom of new screen
             updateCollisionList()
             
-    elif y + charHeight >= canvasHeight:
+    elif y + .1 * charHeight >= canvasHeight:
         if currentScreen > 0:
             currentScreen -= 1
             y = 0  # move y to top of previous screen
