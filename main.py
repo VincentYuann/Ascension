@@ -832,7 +832,7 @@ def storeNPC():
     # npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
-    npcListAddTo = [npc1, npc4]
+    npcListAddTo = [npc1]
     
     for npc in npcListAddTo:
         npcList.append(npc)
