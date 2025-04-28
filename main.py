@@ -15,7 +15,7 @@ charWidth, charHeight = 2239/30, 1468/27  # size of character
 x, y = 430, 40  # initial position
 prevX = 0
 direction = "still"
-velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
+velX, velY, accelY, friction = 4.5, 4, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
 # initialize movement variables
@@ -263,13 +263,13 @@ def verticalMove():
     if collision == False:
         y = charNewY
     
-    if y < 0:
+    if y + .9 * charHeight < 0:
         if currentScreen < maxScreens:
             currentScreen += 1
             y = canvasHeight - charHeight  # move y to bottom of new screen
             updateCollisionList()
             
-    elif y + charHeight >= canvasHeight:
+    elif y + .1 * charHeight >= canvasHeight:
         if currentScreen > 0:
             currentScreen -= 1
             y = 0  # move y to top of previous screen
@@ -696,6 +696,23 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
     # for npc4
     elif npcNum == 4:
         pass
+        #if counter < 20:
+        #    screen.blit(spriteSheet, (x, y), (0, 60 * 2, 60, 60) )
+        #elif counter < 40:
+        #    screen.blit(spriteSheet, (x, y), (60, 60 * 2, 60, 60) )
+        #elif counter < 60:
+        #    screen.blit(spriteSheet, (x, y), (60 * 2, 60 * 2, 60, 60) )
+        #elif counter < 80:
+        #    screen.blit(spriteSheet, (x, y), (0, 60, 60, 60) )
+        #elif counter < 100:
+        #    screen.blit(spriteSheet, (x, y), (60, 60, 60, 60) )
+        #elif counter < 120:
+        #    screen.blit(spriteSheet, (x, y), (60 * 2, 60, 60, 60) )
+        #elif counter < 140:
+        #    screen.blit(spriteSheet, (x, y), (0, 0, 60, 60) )
+            
+        #if counter == 139:
+        #    npc.resetCounter()
 
 class NPC:
     
@@ -812,6 +829,7 @@ def storeNPC():
     #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
     npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
+    # npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
     npcListAddTo = [npc1]
