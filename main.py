@@ -11,16 +11,11 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
-<<<<<<< HEAD
-charWidth, charHeight = 2239/30, 1468/26  # size of character
-x, y = 500, 50  # initial position
-=======
 charWidth, charHeight = 2239/30, 1468/27  # size of character
 x, y = 430, 40  # initial position
->>>>>>> 39865a6b7124a494e625695b786321d36e5c07e4
 prevX = 0
 direction = "still"
-velX, velY, accelY, friction = 4, 5, .3, .5  # horizontal and vertical speed
+velX, velY, accelY, friction = 4.5, 4, .3, .5  # horizontal and vertical speed
 color = (0, 0, 0)  # character color
 
 # initialize movement variables
@@ -268,13 +263,13 @@ def verticalMove():
     if collision == False:
         y = charNewY
     
-    if y < 0:
+    if y + .9 * charHeight < 0:
         if currentScreen < maxScreens:
             currentScreen += 1
             y = canvasHeight - charHeight  # move y to bottom of new screen
             updateCollisionList()
             
-    elif y + charHeight >= canvasHeight:
+    elif y + .1 * charHeight >= canvasHeight:
         if currentScreen > 0:
             currentScreen -= 1
             y = 0  # move y to top of previous screen
@@ -445,12 +440,14 @@ def storeSlippingObs():
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
+        
     # map 2
-    m2so1 = staticObs(330,100,50,370,"images/platform3.png")
-    m2so2 = staticObs(520,250,80,40,"images/platform3.png")
+    m2so1 = staticObs(330,100,50,370,"images/brickLong.png")
+    m2so2 = staticObs(520,250,80,40,"images/brick1.png")
     screen1SlippingObsList = [m2so1, m2so2]
     for obs in screen1SlippingObsList:
         slippingObsList[1].append(obs)
+        
     # map 4
     slip = staticObs(350, 600, 70, 500, "images/sandBlock.png")
     screen0SlippingObsList = [slip]
@@ -489,29 +486,26 @@ def storeStaticObs() :
     
     # map 2
     # L shape obstacles (land of them!)
-    m2o1 = staticObs(170,770,120,30,"images/rock1.png") 
-    m2o2 = staticObs(300,620,40,180,"images/menu.jpg")
+    m2o1 = staticObs(170,770,120,30,"images/brick1.png") 
+    m2o2 = staticObs(300,620,40,180,"images/brickLong1.png")
     # other statics
-    m2o3 = staticObs(180,440,150,30,"images/menu.jpg") 
-    m2o4 = staticObs(200,0,30,250,"images/menu.jpg") # hanging rectangle
-    m2o5 = staticObs(460,80,20,25,"images/menu.jpg") # little square
-    m2o6 = staticObs(0,60,100,30,"images/menu.jpg")
+    m2o3 = staticObs(180,440,150,30,"images/brick1.png") 
+    m2o4 = staticObs(200,0,30,250,"images/brickLong1.png") # hanging rectangle
+    m2o5 = staticObs(460,80,20,25,"images/brick1.png") # little square
+    m2o6 = staticObs(0,60,100,30,"images/brick1.png")
     # roof
-    m2o7 = staticObs(200,0,400,5,"images/menu.jpg")
+    m2o7 = staticObs(200,0,400,5,"images/brickRoof.png")
 
     screen1StaticObsList = [m2o1, m2o2, m2o3, m2o4, m2o5, m2o6, m2o7]
     for obs in screen1StaticObsList:
         staticObsList[1].append(obs)
     
     # map 3
-    m3o1 = staticObs(300, 400, 50, 30, "images/sandBlock.png")
-    m3o2 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
-    m3o3 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
-    m3o4 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
-    m3o5 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
-    m3o6 = staticObs(700, 200, 70, 50, "images/sandBlock.png") 
-    m3o7 = staticObs(50, 300, 30, 200, "images/sandBlock.png")
-    m3o8 = staticObs(350, 0, 50, 30, "images/sandBlock.png") 
+    m3o1 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
+    m3o2 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
+    m3o3 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
+    m3o4 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
+    m3o5 = staticObs(50, 300, 30, 200, "images/longSand.png")
   
     # automates adding obstacles for map 3
     m3objExists = True
@@ -560,7 +554,7 @@ def storeMovingObs():
      
     # map 3
     m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400)
-    m3mo2 = movingObs(200,225,25,50,"red", 1, 500, 225)
+    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175)
     m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700)
     m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700)
     m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200)
@@ -648,7 +642,7 @@ def updateScreen():
         backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap1, (0,0))
     elif currentScreen == 1:
-        backgroundMap2 = pygame.image.load("images/menu.jpg")
+        backgroundMap2 = pygame.image.load("images/sewers.png")
         backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
     elif currentScreen == 2:
@@ -664,10 +658,65 @@ npcCollisionList = []
 npcList = []
 talkingToNPC = False
 
+
+# draws NPC sprite. controls sprite animation.
+def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
+    
+    npc = npcList[npcNum - 1]
+    counter = npc.getCounter()
+    
+    # sprite animation for npc 1 (first map)
+    if npcNum == 1:
+        
+        if counter < 250:
+            screen.blit(spriteSheet, (x - 100, y - 125), (0, 0, 320, 320) )
+        elif counter < 500:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320, 0, 320, 320) )
+        elif counter < 520:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320 * 2, 0, 320, 320) )
+        elif counter < 540:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320 * 3, 0, 320, 320) )
+        elif counter < 580:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320 * 4, 0, 320, 320) )
+        elif counter < 900:
+            screen.blit(spriteSheet, (x - 100, y - 125), (320, 0, 320, 320) )
+            
+        if counter == 899:
+            npc.resetCounter()
+    
+    # for npc2
+    elif npcNum == 2:
+        pass
+    
+    # for npc3
+    elif npcNum == 3:
+        pass
+    
+    # for npc4
+    elif npcNum == 4:
+        pass
+        #if counter < 20:
+        #    screen.blit(spriteSheet, (x, y), (0, 60 * 2, 60, 60) )
+        #elif counter < 40:
+        #    screen.blit(spriteSheet, (x, y), (60, 60 * 2, 60, 60) )
+        #elif counter < 60:
+        #    screen.blit(spriteSheet, (x, y), (60 * 2, 60 * 2, 60, 60) )
+        #elif counter < 80:
+        #    screen.blit(spriteSheet, (x, y), (0, 60, 60, 60) )
+        #elif counter < 100:
+        #    screen.blit(spriteSheet, (x, y), (60, 60, 60, 60) )
+        #elif counter < 120:
+        #    screen.blit(spriteSheet, (x, y), (60 * 2, 60, 60, 60) )
+        #elif counter < 140:
+        #    screen.blit(spriteSheet, (x, y), (0, 0, 60, 60) )
+            
+        #if counter == 139:
+        #    npc.resetCounter()
+
 class NPC:
     
     # creates varables based on arguments
-    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY):
+    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY, npcNum, spriteSheet):
         self.x = x
         self.y = y
         self.width = width
@@ -680,6 +729,9 @@ class NPC:
         self.dialogueX = dialogueX
         self.dialogueY = dialogueY
         self.talked = False
+        self.spriteSheet = pygame.image.load(f'images/{spriteSheet}')
+        self.counter = 0
+        self.npcNum = npcNum
         
         # creates rectangle for npc
         self.npc = pygame.Rect(self.x, self.y, self.width, self.height)
@@ -687,7 +739,20 @@ class NPC:
         
     # draws the npc
     def draw(self):
-        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        
+        # hitbox
+        if self.color != 'clear':
+            pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+        
+        # calls the function to animate the sprite
+        drawNPCSprite(self.npcNum, self.spriteSheet, self.counter, self.x, self.y)
+        self.counter += 1
+    
+    def getCounter(self):
+        return self.counter
+    
+    def resetCounter(self):
+        self.counter = 0
     
     # prints npc dialogue
     def printDialogue(self):
@@ -760,9 +825,10 @@ def storeNPC():
     # make NPC with the following arguments:
     # ( npc x position, npc y position, npc width, npc height, npc color,
     #   dialogue, fontSize, fontColor,
-    #   textBoxColor, text x position, text y position )
+    #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
-    npc1 = NPC(100,700,30,50,'green', 'dialogue example', 20, 'white', 'black', 100, 100)
+    npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
+    # npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
     npcListAddTo = [npc1]
@@ -807,7 +873,7 @@ while running:
         pygame.quit()
         sys.exit()
 
-    # clock.tick(120)  # controls movement on a set fps
+    clock.tick(120)  # controls movement on a set fps
     pygame.display.update()  # show updated
 
 #----------------------------------------------------------------------------------------------
