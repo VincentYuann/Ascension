@@ -501,12 +501,11 @@ def storeStaticObs() :
         staticObsList[1].append(obs)
     
     # map 3
-    m3o1 = staticObs(300, 400, 50, 30, "images/sandBlock.png")
-    m3o2 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
-    m3o3 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
-    m3o4 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
-    m3o5 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
-    m3o6 = staticObs(50, 300, 30, 200, "images/longSand.png")
+    m3o1 = staticObs(150, 500, 60, 40, "images/sandBlock.png") 
+    m3o2 = staticObs(400, 500, 120, 50, "images/sandBlock.png")
+    m3o3 = staticObs(400, 100, 90, 30, "images/sandBlock.png") 
+    m3o4 = staticObs(50, 100, 80, 30, "images/sandBlock.png")  
+    m3o5 = staticObs(50, 300, 30, 200, "images/longSand.png")
   
     # automates adding obstacles for map 3
     m3objExists = True
@@ -555,7 +554,7 @@ def storeMovingObs():
      
     # map 3
     m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400)
-    m3mo2 = movingObs(200,225,25,50,"red", 1, 500, 225)
+    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175)
     m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700)
     m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700)
     m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200)
