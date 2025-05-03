@@ -329,7 +329,7 @@ class movingObs:
     global collisionList
     
     # creates varables based on arguments
-    def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY):
+    def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY, imagePath):
         self.height = height
         self.width = width
         self.speed = speed
@@ -340,6 +340,8 @@ class movingObs:
         self.finalY = finalY
         self.x = initialX
         self.y = initialY
+        self.image = pygame.image.load(imagePath)
+        self.image = pygame.transform.scale(self.image, (width, height))
         
         if initialX > finalX:
             self.moveLeft = True
@@ -364,6 +366,9 @@ class movingObs:
         
         # draws rectangle
         pygame.draw.rect(screen, self.color, self.obs)
+        
+        if self.image != 0:
+            screen.blit(self.image, (self.x, self.y))
         
         # horizontal obstacle movement
         if self.initialX > self.finalX:
@@ -538,26 +543,26 @@ def storeMovingObs():
     movingObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
-    # (initialX, initialY, width, height, color, speed, finalX, finalY)
+    # (initialX, initialY, width, height, color, speed, finalX, finalY, image path)
     
-    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300, 'images/sandBlock.png')
     screen0MovingObsList = [obs1]
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
     # map 2
-    m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380)
-    m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450)
+    m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380, 'images/sandBlock.png')
+    m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450, 'images/sandBlock.png')
     screen1MovingObsList = [m2mo1, m2mo2]
     for obs in screen1MovingObsList:
         movingObsList[1].append(obs)
      
     # map 3
-    m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400)
-    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175)
-    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700)
-    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700)
-    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200)
+    m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400, 'images/sandBlock.png')
+    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175, 'images/sandBlock.png')
+    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700, 'images/sandBlock.png')
+    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700, 'images/sandBlock.png')
+    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200, 'images/sandBlock.png')
     
     # automates adding obstacles for map 3
     m3objExists = True
@@ -571,8 +576,8 @@ def storeMovingObs():
             m3objExists = False
     
     # map 4
-    one = movingObs(400,400,30,90,"red", 3.5, 450, 400)
-    two = movingObs(470,700,30,90,"red", 3.5, 520, 750)
+    one = movingObs(400,400,30,90,"red", 3.5, 450, 400, 'images/sandBlock.png')
+    two = movingObs(470,700,30,90,"red", 3.5, 520, 750, 'images/sandBlock.png')
     screen3MovingObsList = [one, two]
     for obs in screen3MovingObsList:
         movingObsList[3].append(obs)
