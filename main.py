@@ -366,9 +366,7 @@ class movingObs:
         
         # draws rectangle
         pygame.draw.rect(screen, self.color, self.obs)
-        
-        if self.image != 0:
-            screen.blit(self.image, (self.x, self.y))
+        screen.blit(self.image, (self.x, self.y))
         
         # horizontal obstacle movement
         if self.initialX > self.finalX:
