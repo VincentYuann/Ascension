@@ -27,24 +27,6 @@ storedVelX = 0
 bounceFactor = -.7
 bounceCount = 0
 
-# image character
-#characterIdle = pygame.image.load("characters/playerIdle.png")
-#characterCharging = pygame.image.load("characters/playerCharging.png")
-#characterJumpingLeft = pygame.image.load("characters/playerJumpingLeft.png")
-#characterJumpingRight = pygame.image.load("characters/playerJumpingRight.png")
-#characterFalling = pygame.image.load("characters/playerFalling.png")
-#characterLanding = pygame.image.load("characters/playerLanding.png")
-#characterLeft1 = pygame.image.load("characters/playerWalkLeft1.png")
-#characterLeft2 = pygame.image.load("characters/playerWalkLeft2.png")
-#characterRight1 = pygame.image.load("characters/playerWalkRight1.png")
-#characterRight2 = pygame.image.load("characters/playerWalkRight2.png")
-
-characterCharging = pygame.image.load("characters/npc1.png")
-characterLeft1 = pygame.image.load("characters/NPC4.png")
-characterLeft2 = pygame.image.load("characters/NPC4.png")
-characterRight1 = pygame.image.load("characters/NPC4.png")
-characterRight2 = pygame.image.load("characters/npc1.png")
-
 # ---------------------------------------------------------------------- BUTTON MECHANICS
 # Create a Button class
 class Button:
@@ -134,7 +116,6 @@ def horizontalMove():
     
     # store movement direction to use after releasing
     if charging:
-        screen.blit(characterCharging, (x, y), area=(0,0,320,320))
         if holdingLeft:
             storedVelX = -velX
         elif holdingRight:  
@@ -150,16 +131,9 @@ def horizontalMove():
     else:
         if holdingLeft:
             charNewX -= velX
-            if secondPassed == True:
-                screen.blit(characterLeft1, (x, y), area=(0,0,60,60))
-            else:
-                screen.blit(characterLeft2, (x, y), area=(60,0,60,60))
+
         elif holdingRight:
             charNewX += velX
-            if secondPassed == True:
-                screen.blit(characterRight1, (x, y), area=(0,0,60,60))
-            else:
-                screen.blit(characterRight2, (x, y), area=(0,0,320,320))
     
     # the character can't go off-screen
     charNewX = max(0, min(canvasWidth - charWidth + 1, charNewX))
@@ -202,7 +176,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 2
+currentScreen = 0
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -715,20 +689,20 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
     
     # for npc3
     elif npcNum == 3:
-        # Nameless Knight sheet has 4 different images
-        if counter < 100:
-            screen.blit(spriteSheet, (x, y), (0, 0, 40, 76)) # idel
-        elif counter < 200:
-            screen.blit(spriteSheet, (x, y), (40, 0, 40, 76)) # dot 1
-        elif counter < 400:
-            screen.blit(spriteSheet, (x, y), (80, 0, 40, 76)) # dot 2
-        elif counter < 600:
-            screen.blit(spriteSheet, (x, y), (120, 0, 40, 76)) # dot 3
-        elif counter < 1000:
-            screen.blit(spriteSheet, (x, y), (160, 0, 40, 76)) # light bulb
+        pass
+        #if counter < 100:
+        #    screen.blit(spriteSheet, (x, y), (0, 0, 40, 76)) # idel
+        #elif counter < 200:
+        #    screen.blit(spriteSheet, (x, y), (40, 0, 40, 76)) # dot 1
+        #elif counter < 400:
+        #    screen.blit(spriteSheet, (x, y), (80, 0, 40, 76)) # dot 2
+        #elif counter < 600:
+        #    screen.blit(spriteSheet, (x, y), (120, 0, 40, 76)) # dot 3
+        #elif counter < 1000:
+        #    screen.blit(spriteSheet, (x, y), (160, 0, 40, 76)) # light bulb
             
-        if counter == 1500:
-            npc.resetCounter()
+        #if counter == 1500:
+        #    npc.resetCounter()
     
     # for npc4
     elif npcNum == 4:
@@ -866,17 +840,46 @@ def storeNPC():
     #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
     npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
-    npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
-    #npc2 
-    #npc3
-
+    #npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
     #npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
-    npcListAddTo = [npc1, npc3]
+    npcListAddTo = [npc1]
     
     for npc in npcListAddTo:
         npcList.append(npc)
+        
+# player sprites
+jumpingLeft = pygame.image.load("characters/jumpingToTheLeft.png")
+#jumpingLeft = pygame.transform.scale(jumpingLeft, (2800/2, 350))
+jumpingRight = pygame.image.load("characters/jumpingToTheRight.png")
+#jumpingRight = pygame.transform.scale(jumpingRight, (2800/2, 350))
+
+# animation variables
+frameWidth = 200
+frameHeight = 300
+frameCount = 8
+frameIndex = 0
+frameDelay = 0.5  # seconds between frames
+lastFrameTime = time.time()
+
+def playerAnimation():
+    
+    global frameIndex, lastFrameTime
+
+    currentTime = time.time()
+    if currentTime - lastFrameTime >= frameDelay:
+        frameIndex = (frameIndex + 1) % frameCount  # loop back to 0 after last frame
+        lastFrameTime = currentTime
+
+    if jumping and direction == "right":
+        frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+        screen.blit(jumpingRight, (x, y), area=frameRect)
+
+    elif jumping and direction == "left":
+        frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+        screen.blit(jumpingLeft, (x, y), area=frameRect)
+        
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
@@ -884,16 +887,10 @@ storeMovingObs()
 storeStaticObs()
 storeNPC()
 updateCollisionList()
+
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
-lastMoveTime = time.time()
-secondPassed = False
 while running:
-    
-    currentTime = time.time()
-    if currentTime - lastMoveTime >= .3:
-        secondPassed = not secondPassed
-        lastMoveTime = currentTime
 
     screen.blit(backgroundMenuPage, (0, 0))
     eventHandler()
@@ -910,6 +907,7 @@ while running:
         calculateHorizontalDirection()
         drawObs()
         npcInteraction()
+        playerAnimation()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
@@ -927,3 +925,4 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
+
