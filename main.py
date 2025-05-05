@@ -1,4 +1,4 @@
-import math, pygame, sys
+import math, pygame, sys, time
 pygame.init()
 
 # screen settings
@@ -28,7 +28,22 @@ bounceFactor = -.7
 bounceCount = 0
 
 # image character
-character = pygame.Rect(x, y, charWidth, charHeight)
+#characterIdle = pygame.image.load("characters/playerIdle.png")
+#characterCharging = pygame.image.load("characters/playerCharging.png")
+#characterJumpingLeft = pygame.image.load("characters/playerJumpingLeft.png")
+#characterJumpingRight = pygame.image.load("characters/playerJumpingRight.png")
+#characterFalling = pygame.image.load("characters/playerFalling.png")
+#characterLanding = pygame.image.load("characters/playerLanding.png")
+#characterLeft1 = pygame.image.load("characters/playerWalkLeft1.png")
+#characterLeft2 = pygame.image.load("characters/playerWalkLeft2.png")
+#characterRight1 = pygame.image.load("characters/playerWalkRight1.png")
+#characterRight2 = pygame.image.load("characters/playerWalkRight2.png")
+
+characterCharging = pygame.image.load("characters/npc1.png")
+characterLeft1 = pygame.image.load("characters/NPC4.png")
+characterLeft2 = pygame.image.load("characters/NPC4.png")
+characterRight1 = pygame.image.load("characters/NPC4.png")
+characterRight2 = pygame.image.load("characters/npc1.png")
 
 # ---------------------------------------------------------------------- BUTTON MECHANICS
 # Create a Button class
@@ -119,7 +134,8 @@ def horizontalMove():
     
     # store movement direction to use after releasing
     if charging:
-        if holdingLeft:  
+        screen.blit(characterCharging, (x, y), area=(0,0,320,320))
+        if holdingLeft:
             storedVelX = -velX
         elif holdingRight:  
             storedVelX = velX
@@ -134,8 +150,16 @@ def horizontalMove():
     else:
         if holdingLeft:
             charNewX -= velX
+            if secondPassed == True:
+                screen.blit(characterLeft1, (x, y), area=(0,0,60,60))
+            else:
+                screen.blit(characterLeft2, (x, y), area=(60,0,60,60))
         elif holdingRight:
             charNewX += velX
+            if secondPassed == True:
+                screen.blit(characterRight1, (x, y), area=(0,0,60,60))
+            else:
+                screen.blit(characterRight2, (x, y), area=(0,0,320,320))
     
     # the character can't go off-screen
     charNewX = max(0, min(canvasWidth - charWidth + 1, charNewX))
@@ -862,7 +886,14 @@ storeNPC()
 updateCollisionList()
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
+lastMoveTime = time.time()
+secondPassed = False
 while running:
+    
+    currentTime = time.time()
+    if currentTime - lastMoveTime >= .3:
+        secondPassed = not secondPassed
+        lastMoveTime = currentTime
 
     screen.blit(backgroundMenuPage, (0, 0))
     eventHandler()
@@ -872,8 +903,7 @@ while running:
         # clear screen and redraw character at new position
         updateScreen()
         drawNPC()
-        character = pygame.Rect(x, y, charWidth, charHeight)
-        pygame.draw.rect(screen, "blue", character)
+        character = pygame.Rect(x, y, charWidth, charHeight)    
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
