@@ -151,7 +151,7 @@ def horizontalCollisions(newChar):
     
     # player bounce off left or right canvas wall
     if (newChar.left <= 0 or newChar.right >= canvasWidth) and (jumping or falling):
-        if bounceCount < 1:
+        if bounceCount < 2:
             storedVelX *= bounceFactor # reduce and reverse velocity, apply bounce
             bounceCount += 1
         else:
@@ -169,7 +169,7 @@ def horizontalCollisions(newChar):
         
         # handles mid-air collisions
         if jumping or falling:
-            if bounceCount < 1:
+            if bounceCount < 2:
                 storedVelX *= bounceFactor
                 bounceCount += 1
             else:
