@@ -178,7 +178,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 3
+currentScreen = 0
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -907,11 +907,19 @@ def playerAnimation():
     
     else:
         if prevDirection == "right":
-            frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            if holdingRight:
+                frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            else:
+                frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
         else:
-            frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            if holdingLeft:
+                frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            else:
+                frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
