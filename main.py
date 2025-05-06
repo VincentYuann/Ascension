@@ -178,7 +178,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 0
+currentScreen = 3
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -651,7 +651,7 @@ def updateScreen():
         backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap3, (0,0))
     elif currentScreen == 3:
-        backgroundMap4 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap4 = pygame.image.load("images/hollow spires.jpg")
         backgroundMap4 = pygame.transform.scale(backgroundMap4, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap4, (0,0))
 # ----------------------------------------------------NPC
