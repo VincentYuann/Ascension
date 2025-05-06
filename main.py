@@ -11,7 +11,7 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
-charWidth, charHeight = 2239/30, 1468/27  # size of character
+charWidth, charHeight = 2239/40, 1468/23  # size of character
 x, y = 430, 40  # initial position
 prevX = 0
 direction = "still"
@@ -20,6 +20,8 @@ color = (0, 0, 0)  # character color
 
 # initialize movement variables
 jumping = False
+holdingLeft = False
+holdingRight = False
 jumpingPower = 0
 charging = False
 falling = False
@@ -107,7 +109,7 @@ def eventHandler():
                 
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX
+    global x, storedVelX, holdingLeft, holdingRight
     charNewX = x
     
     keys = pygame.key.get_pressed()
@@ -850,36 +852,66 @@ def storeNPC():
         npcList.append(npc)
         
 # player sprites
-jumpingLeft = pygame.image.load("characters/jumpingToTheLeft.png")
-#jumpingLeft = pygame.transform.scale(jumpingLeft, (2800/2, 350))
-jumpingRight = pygame.image.load("characters/jumpingToTheRight.png")
-#jumpingRight = pygame.transform.scale(jumpingRight, (2800/2, 350))
+jumpingLeft = pygame.image.load("characters/jumpingToTheLeft.png").convert_alpha()
+jumpingRight = pygame.image.load("characters/jumpingToTheRight.png").convert_alpha()
+jumpingLeftResized = pygame.transform.scale_by(jumpingLeft, 0.4)
+jumpingRightResized = pygame.transform.scale_by(jumpingRight, 0.4)
 
 # animation variables
-frameWidth = 200
-frameHeight = 300
+frameWidth = 140
+frameHeight = 150
 frameCount = 8
 frameIndex = 0
-frameDelay = 0.5  # seconds between frames
+frameDelay = 0.2  # seconds between frames
 lastFrameTime = time.time()
+prevDirection = "left"
 
 def playerAnimation():
     
-    global frameIndex, lastFrameTime
-
+    global frameIndex, lastFrameTime, prevDirection
+    
     currentTime = time.time()
     if currentTime - lastFrameTime >= frameDelay:
         frameIndex = (frameIndex + 1) % frameCount  # loop back to 0 after last frame
         lastFrameTime = currentTime
-
-    if jumping and direction == "right":
-        frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-        screen.blit(jumpingRight, (x, y), area=frameRect)
-
-    elif jumping and direction == "left":
-        frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-        screen.blit(jumpingLeft, (x, y), area=frameRect)
-        
+    
+    if direction == "right":
+        if jumping:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        elif falling:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        elif charging:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        elif holdingRight:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        prevDirection = "right"
+            
+    elif direction == "left":
+        if jumping:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        elif falling:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        elif charging:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        elif holdingLeft:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        prevDirection = "left"
+    
+    else:
+        if prevDirection == "right":
+            frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        else:
+            frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
@@ -900,7 +932,9 @@ while running:
         # clear screen and redraw character at new position
         updateScreen()
         drawNPC()
-        character = pygame.Rect(x, y, charWidth, charHeight)    
+        character = pygame.Rect(x, y, charWidth, charHeight)
+        # hitbox
+        pygame.draw.rect(screen, "cyan", character, 2)
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
