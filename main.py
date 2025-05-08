@@ -178,7 +178,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 0
+currentScreen = 3
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -692,18 +692,18 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
     # for npc3
     elif npcNum == 3:
         pass
-        #if counter < 100:
+        #if counter < 25:
         #    screen.blit(spriteSheet, (x, y), (0, 0, 40, 76)) # idel
-        #elif counter < 200:
+        #elif counter < 50:
         #    screen.blit(spriteSheet, (x, y), (40, 0, 40, 76)) # dot 1
-        #elif counter < 400:
+        #elif counter < 75:
         #    screen.blit(spriteSheet, (x, y), (80, 0, 40, 76)) # dot 2
-        #elif counter < 600:
+        #elif counter < 100:
         #    screen.blit(spriteSheet, (x, y), (120, 0, 40, 76)) # dot 3
-        #elif counter < 1000:
+        #elif counter < 125:
         #    screen.blit(spriteSheet, (x, y), (160, 0, 40, 76)) # light bulb
             
-        #if counter == 1500:
+        #if counter == 124:
         #    npc.resetCounter()
     
     # for npc4
@@ -842,11 +842,12 @@ def storeNPC():
     #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
     npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
+    #npc2 = NPC
     #npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
     #npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
-    npcListAddTo = [npc1]
+    npcListAddTo = [npc1, npc3]
     
     for npc in npcListAddTo:
         npcList.append(npc)
