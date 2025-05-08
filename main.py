@@ -1,4 +1,4 @@
-import math, pygame, sys
+import math, pygame, sys, time
 pygame.init()
 
 # screen settings
@@ -11,7 +11,7 @@ clock = pygame.time.Clock()
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
-charWidth, charHeight = 2239/30, 1468/27  # size of character
+charWidth, charHeight = 2239/40, 1468/23  # size of character
 x, y = 430, 40  # initial position
 prevX = 0
 direction = "still"
@@ -20,17 +20,14 @@ color = (0, 0, 0)  # character color
 
 # initialize movement variables
 jumping = False
+holdingLeft = False
+holdingRight = False
 jumpingPower = 0
 charging = False
 falling = False
 storedVelX = 0
 bounceFactor = -.7
 bounceCount = 0
-
-# image character
-cookie = pygame.image.load("images/cookie.jpg")
-resizedCookie = pygame.transform.scale(cookie, (charWidth, charHeight))
-character = pygame.Rect(x, y, charWidth, charHeight)
 
 # ---------------------------------------------------------------------- BUTTON MECHANICS
 # Create a Button class
@@ -112,7 +109,7 @@ def eventHandler():
                 
 # left and right character movement
 def horizontalMove():
-    global x, storedVelX
+    global x, storedVelX, holdingLeft, holdingRight
     charNewX = x
     
     keys = pygame.key.get_pressed()
@@ -121,7 +118,7 @@ def horizontalMove():
     
     # store movement direction to use after releasing
     if charging:
-        if holdingLeft:  
+        if holdingLeft:
             storedVelX = -velX
         elif holdingRight:  
             storedVelX = velX
@@ -136,6 +133,7 @@ def horizontalMove():
     else:
         if holdingLeft:
             charNewX -= velX
+
         elif holdingRight:
             charNewX += velX
     
@@ -153,7 +151,7 @@ def horizontalCollisions(newChar):
     
     # player bounce off left or right canvas wall
     if (newChar.left <= 0 or newChar.right >= canvasWidth) and (jumping or falling):
-        if bounceCount < 1:
+        if bounceCount < 2:
             storedVelX *= bounceFactor # reduce and reverse velocity, apply bounce
             bounceCount += 1
         else:
@@ -171,7 +169,7 @@ def horizontalCollisions(newChar):
         
         # handles mid-air collisions
         if jumping or falling:
-            if bounceCount < 1:
+            if bounceCount < 2:
                 storedVelX *= bounceFactor
                 bounceCount += 1
             else:
@@ -180,7 +178,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 2
+currentScreen = 0
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -329,7 +327,7 @@ class movingObs:
     global collisionList
     
     # creates varables based on arguments
-    def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY):
+    def __init__(self, initialX, initialY, width, height, color, speed, finalX, finalY, imagePath):
         self.height = height
         self.width = width
         self.speed = speed
@@ -340,6 +338,8 @@ class movingObs:
         self.finalY = finalY
         self.x = initialX
         self.y = initialY
+        self.image = pygame.image.load(imagePath)
+        self.image = pygame.transform.scale(self.image, (width, height))
         
         if initialX > finalX:
             self.moveLeft = True
@@ -364,6 +364,7 @@ class movingObs:
         
         # draws rectangle
         pygame.draw.rect(screen, self.color, self.obs)
+        screen.blit(self.image, (self.x, self.y))
         
         # horizontal obstacle movement
         if self.initialX > self.finalX:
@@ -538,26 +539,26 @@ def storeMovingObs():
     movingObsList = [[], [], [], []]
     
     # make obstacles with the following arguments:
-    # (initialX, initialY, width, height, color, speed, finalX, finalY)
+    # (initialX, initialY, width, height, color, speed, finalX, finalY, image path)
     
-    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300)
+    obs1 = movingObs(200,100,50,50,"red", 1, 200, 300, 'images/sandBlock.png')
     screen0MovingObsList = [obs1]
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
     # map 2
-    m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380)
-    m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450)
+    m2mo1 = movingObs(400,650,50,50,"green", 1.5, 500, 380, 'images/sandBlock.png')
+    m2mo2 = movingObs(100,200,50,50,"green", 1.5, 100, 450, 'images/sandBlock.png')
     screen1MovingObsList = [m2mo1, m2mo2]
     for obs in screen1MovingObsList:
         movingObsList[1].append(obs)
      
     # map 3
-    m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400)
-    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175)
-    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700)
-    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700)
-    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200)
+    m3mo1 = movingObs(200,100,25,50,"red", 1, 225, 400, 'images/sandBlock.png')
+    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175, 'images/sandBlock.png')
+    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700, 'images/sandBlock.png')
+    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700, 'images/sandBlock.png')
+    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200, 'images/sandBlock.png')
     
     # automates adding obstacles for map 3
     m3objExists = True
@@ -571,8 +572,8 @@ def storeMovingObs():
             m3objExists = False
     
     # map 4
-    one = movingObs(400,400,30,90,"red", 3.5, 450, 400)
-    two = movingObs(470,700,30,90,"red", 3.5, 520, 750)
+    one = movingObs(400,400,30,90,"red", 3.5, 450, 400, 'images/sandBlock.png')
+    two = movingObs(470,700,30,90,"red", 3.5, 520, 750, 'images/sandBlock.png')
     screen3MovingObsList = [one, two]
     for obs in screen3MovingObsList:
         movingObsList[3].append(obs)
@@ -650,7 +651,7 @@ def updateScreen():
         backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap3, (0,0))
     elif currentScreen == 3:
-        backgroundMap4 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap4 = pygame.image.load("images/hollow spires.jpg")
         backgroundMap4 = pygame.transform.scale(backgroundMap4, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap4, (0,0))
 # ----------------------------------------------------NPC
@@ -691,24 +692,37 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
     # for npc3
     elif npcNum == 3:
         pass
+        #if counter < 100:
+        #    screen.blit(spriteSheet, (x, y), (0, 0, 40, 76)) # idel
+        #elif counter < 200:
+        #    screen.blit(spriteSheet, (x, y), (40, 0, 40, 76)) # dot 1
+        #elif counter < 400:
+        #    screen.blit(spriteSheet, (x, y), (80, 0, 40, 76)) # dot 2
+        #elif counter < 600:
+        #    screen.blit(spriteSheet, (x, y), (120, 0, 40, 76)) # dot 3
+        #elif counter < 1000:
+        #    screen.blit(spriteSheet, (x, y), (160, 0, 40, 76)) # light bulb
+            
+        #if counter == 1500:
+        #    npc.resetCounter()
     
     # for npc4
     elif npcNum == 4:
         pass
         #if counter < 20:
-        #    screen.blit(spriteSheet, (x, y), (0, 60 * 2, 60, 60) )
+        #    screen.blit(spriteSheet, (x, y), (0, 0, 60, 60) )
         #elif counter < 40:
-        #    screen.blit(spriteSheet, (x, y), (60, 60 * 2, 60, 60) )
+        #    screen.blit(spriteSheet, (x, y), (60, 0, 60, 60) )
         #elif counter < 60:
-        #    screen.blit(spriteSheet, (x, y), (60 * 2, 60 * 2, 60, 60) )
+        #    screen.blit(spriteSheet, (x, y), (120, 0, 60, 60) )
         #elif counter < 80:
         #    screen.blit(spriteSheet, (x, y), (0, 60, 60, 60) )
         #elif counter < 100:
         #    screen.blit(spriteSheet, (x, y), (60, 60, 60, 60) )
         #elif counter < 120:
-        #    screen.blit(spriteSheet, (x, y), (60 * 2, 60, 60, 60) )
+        #    screen.blit(spriteSheet, (x, y), (120, 60, 60, 60) )
         #elif counter < 140:
-        #    screen.blit(spriteSheet, (x, y), (0, 0, 60, 60) )
+        #    screen.blit(spriteSheet, (x, y), (0, 120, 60, 60) )
             
         #if counter == 139:
         #    npc.resetCounter()
@@ -828,7 +842,8 @@ def storeNPC():
     #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
     npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
-    # npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
+    #npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
+    #npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
     npcListAddTo = [npc1]
@@ -836,12 +851,83 @@ def storeNPC():
     for npc in npcListAddTo:
         npcList.append(npc)
         
+# player sprites
+jumpingLeft = pygame.image.load("characters/jumpingToTheLeft.png").convert_alpha()
+jumpingRight = pygame.image.load("characters/jumpingToTheRight.png").convert_alpha()
+jumpingLeftResized = pygame.transform.scale_by(jumpingLeft, 0.4)
+jumpingRightResized = pygame.transform.scale_by(jumpingRight, 0.4)
+
+# animation variables
+frameWidth = 140
+frameHeight = 150
+frameCount = 8
+frameIndex = 0
+frameDelay = 0.2  # seconds between frames
+lastFrameTime = time.time()
+prevDirection = "left"
+
+def playerAnimation():
+    
+    global frameIndex, lastFrameTime, prevDirection
+    
+    currentTime = time.time()
+    if currentTime - lastFrameTime >= frameDelay:
+        frameIndex = (frameIndex + 1) % frameCount  # loop back to 0 after last frame
+        lastFrameTime = currentTime
+    
+    if direction == "right":
+        if jumping:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        elif falling:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        elif charging:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        elif holdingRight:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        prevDirection = "right"
+            
+    elif direction == "left":
+        if jumping:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        elif falling:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        elif charging:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        elif holdingLeft:
+            frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        prevDirection = "left"
+    
+    else:
+        if prevDirection == "right":
+            if holdingRight:
+                frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            else:
+                frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+        else:
+            if holdingLeft:
+                frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            else:
+                frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
+                screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+        
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
 storeMovingObs()
 storeStaticObs()
 storeNPC()
 updateCollisionList()
+
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
@@ -855,13 +941,15 @@ while running:
         updateScreen()
         drawNPC()
         character = pygame.Rect(x, y, charWidth, charHeight)
-        pygame.draw.rect(screen, "blue", character)
+        # hitbox
+        pygame.draw.rect(screen, "cyan", character, 2)
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
         calculateHorizontalDirection()
         drawObs()
         npcInteraction()
+        playerAnimation()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
@@ -879,3 +967,4 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
+
