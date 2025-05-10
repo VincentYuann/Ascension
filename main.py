@@ -613,30 +613,25 @@ def updateCollisionList():
 
 # -------------------------------------------------------- Background
 # Load and scale the backgroundMenuPage image
-backgroundMenuPage = pygame.image.load("images/menu.jpg").convert_alpha()
-backgroundMenuPage = pygame.transform.scale(backgroundMenuPage, (canvasWidth, canvasHeight))
+backgroundMenuPage = pygame.transform.scale(pygame.image.load("images/menu.jpg").convert_alpha(), (canvasWidth, canvasHeight))
 
 def updateScreen():
     global currentScreen, npcLists
     
     if currentScreen == 0:
-        backgroundMap1 = pygame.image.load("images/hell.png").convert_alpha()
-        backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
+        backgroundMap1 = pygame.transform.scale(pygame.image.load("images/hell.png").convert_alpha(), (canvasWidth, canvasHeight))
         screen.blit(backgroundMap1, (0,0))
             
     elif currentScreen == 1:
-        backgroundMap2 = pygame.image.load("images/sewers.png").convert_alpha()
-        backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
+        backgroundMap2 = pygame.transform.scale(pygame.image.load("images/sewers.png").convert_alpha(), (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
             
     elif currentScreen == 2:
-        backgroundMap3 = pygame.image.load("images/abandonedCastle.jpg").convert_alpha()
-        backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
+        backgroundMap3 = pygame.transform.scale(pygame.image.load("images/abandonedCastle.jpg").convert_alpha(), (canvasWidth, canvasHeight)) 
         screen.blit(backgroundMap3, (0,0))
             
     elif currentScreen == 3:
-        backgroundMap4 = pygame.image.load("images/hollow spires.jpg").convert_alpha()
-        backgroundMap4 = pygame.transform.scale(backgroundMap4, (canvasWidth, canvasHeight))
+        backgroundMap4 = pygame.transform.scale(pygame.image.load("images/hollow spires.jpg").convert_alpha(), (canvasWidth, canvasHeight)) 
         screen.blit(backgroundMap4, (0,0))
 
 # ----------------------------------------------------NPC
@@ -749,8 +744,8 @@ class NPC:
         self.npcNum = npcNum
         
         # load the NPC's sprite image
-        self.image = pygame.image.load(f'characters/{spriteSheet}').convert_alpha()  # loads the image from the file path provided
-        self.image = pygame.transform.scale(self.image, (self.width, self.height))  # scale the image to match NPC's size
+        # loads the image from the file path provided and # scale the image to match NPC's size
+        self.image = pygame.transform.scale(pygame.image.load(f'characters/{spriteSheet}').convert_alpha(), (self.width, self.height))
         
         # create the Rect object (hitbox)
         self.rect = self.image.get_rect()  
@@ -889,10 +884,8 @@ def storeNPC():
     ]
 
 # player sprites
-jumpingLeft = pygame.image.load("characters/jumpingToTheLeft.png").convert_alpha()
-jumpingRight = pygame.image.load("characters/jumpingToTheRight.png").convert_alpha()
-jumpingLeftResized = pygame.transform.scale_by(jumpingLeft, 0.4)
-jumpingRightResized = pygame.transform.scale_by(jumpingRight, 0.4)
+jumpingLeft = pygame.transform.scale_by(pygame.image.load("characters/jumpingToTheLeft.png").convert_alpha(), 0.4)
+jumpingRight = pygame.transform.scale_by(pygame.image.load("characters/jumpingToTheRight.png").convert_alpha(), 0.4)
 
 # animation variables
 frameWidth = 140
@@ -915,48 +908,48 @@ def playerAnimation():
     if direction == "right":
         if jumping:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingRight, (x-40, y-60), area=frameRect)
         elif falling:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingRight, (x-40, y-60), area=frameRect)
         elif charging:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingRight, (x-40, y-60), area=frameRect)
         elif holdingRight:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingRight, (x-40, y-60), area=frameRect)
         prevDirection = "right"
             
     elif direction == "left":
         if jumping:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingLeft, (x-40, y-60), area=frameRect)
         elif falling:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingLeft, (x-40, y-60), area=frameRect)
         elif charging:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingLeft, (x-40, y-60), area=frameRect)
         elif holdingLeft:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-            screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+            screen.blit(jumpingLeft, (x-40, y-60), area=frameRect)
         prevDirection = "left"
     
     else:
         if prevDirection == "right":
             if holdingRight:
                 frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-                screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+                screen.blit(jumpingRight, (x-40, y-60), area=frameRect)
             else:
                 frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
-                screen.blit(jumpingRightResized, (x-40, y-60), area=frameRect)
+                screen.blit(jumpingRight, (x-40, y-60), area=frameRect)
         else:
             if holdingLeft:
                 frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
-                screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+                screen.blit(jumpingLeft, (x-40, y-60), area=frameRect)
             else:
                 frameRect = (0 * frameWidth, 0, frameWidth, frameHeight)
-                screen.blit(jumpingLeftResized, (x-40, y-60), area=frameRect)
+                screen.blit(jumpingLeft, (x-40, y-60), area=frameRect)
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
