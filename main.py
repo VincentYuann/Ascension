@@ -528,7 +528,7 @@ def storeStaticObs() :
     right1 = staticObs(550, 300, 80, 500, "images/skypillar.png")
     right2 = staticObs(550, 55, 80, 120, "images/skypillar.png")
     left1 = staticObs(0, 300, 30, 50, "images/skyblock.png")
-    left2 = staticObs(100, 700, 80, 30, "images/skyblock.png")
+    left2 = staticObs(100, 710, 85, 40, "images/skyblock.png")
     left3 = staticObs(220, 400, 20, 100, "images/skypillar.png")
     left4 = staticObs(150, 200, 20, 60, "images/skypillar.png")
     screen3StaticObsList = [right1, left1, left2, left3, left4, right2]
