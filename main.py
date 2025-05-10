@@ -178,7 +178,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 3
+currentScreen = 1
 maxScreens = 3
 # applies jumping and gravity
 def verticalMove():
@@ -591,30 +591,6 @@ def drawObs():
     for obs in slippingObsList[currentScreen]:
         obs.draw()
 
-# # make obstacle slip like an ice floor
-# def slippingObsatcle():
-#     global x, y, velY, jumping, friction       
-#     rectX, rectH = 100, 550 # initial position
-#     rect = pygame.Surface((200, 15)) # size 50x50
-#     rect.fill("images/menu.jpg") # color black
-#     
-#     # print platform
-#     screen.blit(rect, (rectX, rectH))
-#     
-#     slow = friction
-#     # character stays on the platform and slips when pressed a or d
-#     if (x + charWidth >= 100 and x <= 300 ) and (y + charHeight >= 550 and y - charWidth <= 525) and jumping == False:
-#         y = 500
-#         keys = pygame.key.get_pressed()
-#         if keys[pygame.K_SPACE]: # allows the player to jump without sticking on the platform
-#             eventHandler()
-#         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and x > 0: # player moves super fast to the left
-#             slow = slow + (friction + .1)
-#             x -= 3*velX + slow
-#         if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and x < canvasWidth - charWidth: # player moves super fast to the right
-#             slow = slow + (friction + .1)
-#             x += 3*velX - slow
-
 def updateCollisionList():
     global collisionList, collisionObjectList
     
@@ -687,45 +663,51 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
     
     # for npc2
     elif npcNum == 2:
-        pass
+        if counter < 250:
+            screen.blit(spriteSheet, (x - 150, y - 140), (0, 320 * 2, 320, 320) )
+        elif counter < 500:
+            screen.blit(spriteSheet, (x - 150, y - 140), (0, 0, 320, 320) )
+        elif counter < 750:
+            screen.blit(spriteSheet, (x - 150, y - 140), (0, 320, 320, 320) )
+            
+        if counter == 749:
+            npc.resetCounter()
     
     # for npc3
     elif npcNum == 3:
-        pass
-        #if counter < 25:
-        #    screen.blit(spriteSheet, (x, y), (0, 0, 40, 76)) # idel
-        #elif counter < 50:
-        #    screen.blit(spriteSheet, (x, y), (40, 0, 40, 76)) # dot 1
-        #elif counter < 75:
-        #    screen.blit(spriteSheet, (x, y), (80, 0, 40, 76)) # dot 2
-        #elif counter < 100:
-        #    screen.blit(spriteSheet, (x, y), (120, 0, 40, 76)) # dot 3
-        #elif counter < 125:
-        #    screen.blit(spriteSheet, (x, y), (160, 0, 40, 76)) # light bulb
+        if counter < 25:
+            screen.blit(spriteSheet, (x, y), (0, 0, 40, 76)) # idel
+        elif counter < 50:
+            screen.blit(spriteSheet, (x, y), (40, 0, 40, 76)) # dot 1
+        elif counter < 75:
+            screen.blit(spriteSheet, (x, y), (80, 0, 40, 76)) # dot 2
+        elif counter < 100:
+            screen.blit(spriteSheet, (x, y), (120, 0, 40, 76)) # dot 3
+        elif counter < 125:
+            screen.blit(spriteSheet, (x, y), (160, 0, 40, 76)) # light bulb
             
-        #if counter == 124:
-        #    npc.resetCounter()
+        if counter == 124:
+            npc.resetCounter()
     
     # for npc4
     elif npcNum == 4:
-        pass
-        #if counter < 20:
-        #    screen.blit(spriteSheet, (x, y), (0, 0, 60, 60) )
-        #elif counter < 40:
-        #    screen.blit(spriteSheet, (x, y), (60, 0, 60, 60) )
-        #elif counter < 60:
-        #    screen.blit(spriteSheet, (x, y), (120, 0, 60, 60) )
-        #elif counter < 80:
-        #    screen.blit(spriteSheet, (x, y), (0, 60, 60, 60) )
-        #elif counter < 100:
-        #    screen.blit(spriteSheet, (x, y), (60, 60, 60, 60) )
-        #elif counter < 120:
-        #    screen.blit(spriteSheet, (x, y), (120, 60, 60, 60) )
-        #elif counter < 140:
-        #    screen.blit(spriteSheet, (x, y), (0, 120, 60, 60) )
+        if counter < 20:
+            screen.blit(spriteSheet, (x, y), (0, 0, 60, 60) )
+        elif counter < 40:
+            screen.blit(spriteSheet, (x, y), (60, 0, 60, 60) )
+        elif counter < 60:
+            screen.blit(spriteSheet, (x, y), (120, 0, 60, 60) )
+        elif counter < 80:
+            screen.blit(spriteSheet, (x, y), (0, 60, 60, 60) )
+        elif counter < 100:
+            screen.blit(spriteSheet, (x, y), (60, 60, 60, 60) )
+        elif counter < 120:
+            screen.blit(spriteSheet, (x, y), (120, 60, 60, 60) )
+        elif counter < 140:
+            screen.blit(spriteSheet, (x, y), (0, 120, 60, 60) )
             
-        #if counter == 139:
-        #    npc.resetCounter()
+        if counter == 139:
+            npc.resetCounter()
 
 class NPC:
     
@@ -842,12 +824,12 @@ def storeNPC():
     #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
     
     npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
-    #npc2 = NPC
-    #npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
-    #npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
+    npc2 = NPC(200,650,60,100,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 2, 'npc2.png')
+    npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
+    npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
     
     # add npc to this list
-    npcListAddTo = [npc1, npc3]
+    npcListAddTo = [npc1, npc2, npc3, npc4]
     
     for npc in npcListAddTo:
         npcList.append(npc)
