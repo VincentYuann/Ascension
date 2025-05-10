@@ -613,25 +613,25 @@ def updateCollisionList():
 
 # -------------------------------------------------------- Background
 # Load and scale the backgroundMenuPage image
-backgroundMenuPage = pygame.transform.scale(pygame.image.load("images/menu.jpg").convert_alpha(), (canvasWidth, canvasHeight))
+backgroundMenuPage = pygame.transform.scale(pygame.image.load("images/menu.jpg").convert(), (canvasWidth, canvasHeight))
 
 def updateScreen():
     global currentScreen, npcLists
     
     if currentScreen == 0:
-        backgroundMap1 = pygame.transform.scale(pygame.image.load("images/hell.png").convert_alpha(), (canvasWidth, canvasHeight))
+        backgroundMap1 = pygame.transform.scale(pygame.image.load("images/hell.png").convert(), (canvasWidth, canvasHeight))
         screen.blit(backgroundMap1, (0,0))
             
     elif currentScreen == 1:
-        backgroundMap2 = pygame.transform.scale(pygame.image.load("images/sewers.png").convert_alpha(), (canvasWidth, canvasHeight))
+        backgroundMap2 = pygame.transform.scale(pygame.image.load("images/sewers.png").convert(), (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
             
     elif currentScreen == 2:
-        backgroundMap3 = pygame.transform.scale(pygame.image.load("images/abandonedCastle.jpg").convert_alpha(), (canvasWidth, canvasHeight)) 
+        backgroundMap3 = pygame.transform.scale(pygame.image.load("images/abandonedCastle.jpg").convert(), (canvasWidth, canvasHeight)) 
         screen.blit(backgroundMap3, (0,0))
             
     elif currentScreen == 3:
-        backgroundMap4 = pygame.transform.scale(pygame.image.load("images/hollow spires.jpg").convert_alpha(), (canvasWidth, canvasHeight)) 
+        backgroundMap4 = pygame.transform.scale(pygame.image.load("images/hollow spires.jpg").convert(), (canvasWidth, canvasHeight)) 
         screen.blit(backgroundMap4, (0,0))
 
 # ----------------------------------------------------NPC
