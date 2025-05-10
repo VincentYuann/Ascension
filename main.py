@@ -310,8 +310,10 @@ class staticObs:
         self.y = y
         self.width = width
         self.height = height
-        self.image = pygame.image.load(imagePath)
-        self.image = pygame.transform.scale(self.image, (width, height))
+        self.image = pygame.image.load(imagePath).convert_alpha()
+        visibleRect = self.image.get_bounding_rect() # get rectangle boundings ignoring the transparent pixels
+        croppedImage = self.image.subsurface(visibleRect).copy() # get a copy of subsurface of the image file with the boundings ignoring the transparent pixels
+        self.image = pygame.transform.scale(croppedImage, (width, height))
         self.rect = pygame.Rect(self.x, self.y, self.width, self.height)
         
         # creates rectangle for obstacle
@@ -339,8 +341,10 @@ class movingObs:
         self.finalY = finalY
         self.x = initialX
         self.y = initialY
-        self.image = pygame.image.load(imagePath)
-        self.image = pygame.transform.scale(self.image, (width, height))
+        self.image = pygame.image.load(imagePath).convert_alpha()
+        visibleRect = self.image.get_bounding_rect() # get rectangle boundings ignoring the transparent pixels
+        croppedImage = self.image.subsurface(visibleRect).copy() # get a copy of subsurface of the image file with the boundings ignoring the transparent pixels
+        self.image = pygame.transform.scale(croppedImage, (width, height))
         
         if initialX > finalX:
             self.moveLeft = True
@@ -451,7 +455,7 @@ def storeSlippingObs():
         slippingObsList[1].append(obs)
         
     # map 4
-    slip = staticObs(350, 600, 70, 500, "images/sandBlock.png")
+    slip = staticObs(350, 600, 70, 500, "images/skypillar.png")
     screen0SlippingObsList = [slip]
     for obs in screen0SlippingObsList:
         slippingObsList[3].append(obs)
@@ -521,12 +525,12 @@ def storeStaticObs() :
             m3objExists = False
     
     # map 4
-    right1 = staticObs(550, 300, 80, 500, "images/sandBlock.png")
-    right2 = staticObs(550, 55, 80, 120, "images/sandBlock.png")
-    left1 = staticObs(0, 300, 30, 50, "images/sandBlock.png")
-    left2 = staticObs(100, 700, 80, 30, "images/sandBlock.png")
-    left3 = staticObs(220, 400, 20, 100, "images/sandBlock.png")
-    left4 = staticObs(150, 200, 20, 60, "images/sandBlock.png")
+    right1 = staticObs(550, 300, 80, 500, "images/skypillar.png")
+    right2 = staticObs(550, 55, 80, 120, "images/skypillar.png")
+    left1 = staticObs(0, 300, 30, 50, "images/skyblock.png")
+    left2 = staticObs(100, 700, 80, 30, "images/skyblock.png")
+    left3 = staticObs(220, 400, 20, 100, "images/skypillar.png")
+    left4 = staticObs(150, 200, 20, 60, "images/skypillar.png")
     screen3StaticObsList = [right1, left1, left2, left3, left4, right2]
     for obs in screen3StaticObsList:
         staticObsList[3].append(obs)
@@ -573,8 +577,8 @@ def storeMovingObs():
             m3objExists = False
     
     # map 4
-    one = movingObs(400,400,30,90,"red", 3.5, 450, 400, 'images/sandBlock.png')
-    two = movingObs(470,700,30,90,"red", 3.5, 520, 750, 'images/sandBlock.png')
+    one = movingObs(400,400,30,90,"red", 3.5, 450, 400, 'images/skypillar.png')
+    two = movingObs(470,700,30,90,"red", 3.5, 520, 750, 'images/skypillar.png')
     screen3MovingObsList = [one, two]
     for obs in screen3MovingObsList:
         movingObsList[3].append(obs)
@@ -609,29 +613,29 @@ def updateCollisionList():
 
 # -------------------------------------------------------- Background
 # Load and scale the backgroundMenuPage image
-backgroundMenuPage = pygame.image.load("images/menu.jpg")
+backgroundMenuPage = pygame.image.load("images/menu.jpg").convert_alpha()
 backgroundMenuPage = pygame.transform.scale(backgroundMenuPage, (canvasWidth, canvasHeight))
 
 def updateScreen():
     global currentScreen, npcLists
     
     if currentScreen == 0:
-        backgroundMap1 = pygame.image.load("images/hell.png")
+        backgroundMap1 = pygame.image.load("images/hell.png").convert_alpha()
         backgroundMap1 = pygame.transform.scale(backgroundMap1, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap1, (0,0))
             
     elif currentScreen == 1:
-        backgroundMap2 = pygame.image.load("images/sewers.png")
+        backgroundMap2 = pygame.image.load("images/sewers.png").convert_alpha()
         backgroundMap2 = pygame.transform.scale(backgroundMap2, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap2, (0,0))
             
     elif currentScreen == 2:
-        backgroundMap3 = pygame.image.load("images/abandonedCastle.jpg")
+        backgroundMap3 = pygame.image.load("images/abandonedCastle.jpg").convert_alpha()
         backgroundMap3 = pygame.transform.scale(backgroundMap3, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap3, (0,0))
             
     elif currentScreen == 3:
-        backgroundMap4 = pygame.image.load("images/hollow spires.jpg")
+        backgroundMap4 = pygame.image.load("images/hollow spires.jpg").convert_alpha()
         backgroundMap4 = pygame.transform.scale(backgroundMap4, (canvasWidth, canvasHeight))
         screen.blit(backgroundMap4, (0,0))
 
@@ -740,12 +744,12 @@ class NPC:
         self.dialogueX = dialogueX
         self.dialogueY = dialogueY
         self.talked = False
-        self.spriteSheet = pygame.image.load(f'characters/{spriteSheet}')
+        self.spriteSheet = pygame.image.load(f'characters/{spriteSheet}').convert_alpha()
         self.counter = 0
         self.npcNum = npcNum
         
         # load the NPC's sprite image
-        self.image = pygame.image.load(f'characters/{spriteSheet}')  # loads the image from the file path provided
+        self.image = pygame.image.load(f'characters/{spriteSheet}').convert_alpha()  # loads the image from the file path provided
         self.image = pygame.transform.scale(self.image, (self.width, self.height))  # scale the image to match NPC's size
         
         # create the Rect object (hitbox)
