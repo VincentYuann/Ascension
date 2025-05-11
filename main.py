@@ -178,7 +178,11 @@ def horizontalCollisions(newChar):
         
     return False
 
+<<<<<<< HEAD
 currentScreen = 3
+=======
+currentScreen = 2
+>>>>>>> 58fce08 (a)
 maxScreens = 3
 
 # applies jumping and gravity
@@ -858,6 +862,13 @@ def storeNPC():
     npc2 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 2, 'npc1.png')
    
     npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
+<<<<<<< HEAD
+=======
+    npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
+    
+    # add npc to this list
+    npcListAddTo = [npc1, npc2, npc3, npc4]
+>>>>>>> 58fce08 (a)
     
     npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
 
