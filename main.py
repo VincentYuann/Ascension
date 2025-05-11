@@ -670,20 +670,15 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
     elif currentScreen == 1:
         if npcNum == 2:
             if counter < 250:
-                screen.blit(spriteSheet, (x - 100, y - 125), (0, 0, 320, 320) )
+                screen.blit(spriteSheet, (x - 150, y - 140), (0, 320 * 2, 320, 320) )
             elif counter < 500:
-                screen.blit(spriteSheet, (x - 100, y - 125), (320, 0, 320, 320) )
-            elif counter < 520:
-                screen.blit(spriteSheet, (x - 100, y - 125), (320 * 2, 0, 320, 320) )
-            elif counter < 540:
-                screen.blit(spriteSheet, (x - 100, y - 125), (320 * 3, 0, 320, 320) )
-            elif counter < 580:
-                screen.blit(spriteSheet, (x - 100, y - 125), (320 * 4, 0, 320, 320) )
-            elif counter < 900:
-                screen.blit(spriteSheet, (x - 100, y - 125), (320, 0, 320, 320) )
+                screen.blit(spriteSheet, (x - 150, y - 140), (0, 0, 320, 320) )
+            elif counter < 750:
+                screen.blit(spriteSheet, (x - 150, y - 140), (0, 320, 320, 320) )
                 
-            if counter == 899:
+            if counter == 749:
                 npc.resetCounter()
+
 
     # for npc3
     elif currentScreen == 2:
@@ -855,7 +850,7 @@ def storeNPC():
 
     npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
 
-    npc2 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 2, 'npc1.png')
+    npc2 = NPC(200,650,60,100,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 2, 'npc2.png')
    
     npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
     
