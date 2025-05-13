@@ -1034,7 +1034,7 @@ while running:
         pygame.quit()
         sys.exit()
 
-    clock.tick(90)  # controls movement on a set fps
+    clock.tick(120)  # controls movement on a set fps
     pygame.display.update()  # show updated
 
 #----------------------------------------------------------------------------------------------
