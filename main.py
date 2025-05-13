@@ -1,5 +1,8 @@
 import math, pygame, sys, time
+from audio import Music
 pygame.init()
+pygame.mixer.init()
+music = Music()
 
 # screen settings
 pygame.display.set_caption('Ascension')
@@ -993,6 +996,19 @@ def playerAnimation():
         elif prevDirection == "left":
             frameRect = (0, 0, frameWidth, frameHeight)
             screen.blit(notMovingResized, (x-50, y-60), area=frameRect)
+
+def BGMs():
+    music.setMusicVol(.5)
+    
+    if currentScreen == 0 and music.currentTrack() != "map1":
+        music.playMap1()
+    elif currentScreen == 1 and music.currentTrack() != "map2":
+        music.playMap2()
+    elif currentScreen == 2 and music.currentTrack() != "map3":
+        music.playMap3()
+    elif currentScreen == 3 and music.currentTrack() != "map4":
+        music.playMap4()
+     
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
@@ -1004,8 +1020,8 @@ updateCollisionList()
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
 while running:
-
     screen.blit(backgroundMenuPage, (0, 0))
+    BGMs()
     eventHandler()
 
     # If the button was clicked, continue with game logic
