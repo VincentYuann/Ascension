@@ -69,6 +69,7 @@ buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, a
 
 buttonStart_clicked = False  # Track if button is clicked
 buttonExit_clicked = False  # Track if button is clicked
+mouseHoverOn = False # Track if mouse is on the button
 
 # -------------------------------------------------------------- EVENT HANDLER
 
@@ -1044,7 +1045,15 @@ while running:
     if not buttonStart_clicked:
         buttonStart.draw(screen)
         buttonExit.draw(screen)
-    
+        
+        clickSound = pygame.mixer.Sound("audios/clickSound.wav")
+        if buttonStart.rect.collidepoint(pygame.mouse.get_pos()) or buttonExit.rect.collidepoint(pygame.mouse.get_pos()):
+            if not mouseHoverOn:
+                clickSound.play()
+                mouseHoverOn = True
+        else:
+            mouseHoverOn = False
+            
     # If exit button has been clicked, end the game
     if buttonExit_clicked:
         pygame.quit()
