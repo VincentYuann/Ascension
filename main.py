@@ -1048,10 +1048,10 @@ while running:
         
         # Makes a clicking sound when the mouse is covering on the menu buttons
         clickSound = pygame.mixer.Sound("audios/clickSound.wav")
-        if buttonStart.rect.collidepoint(pygame.mouse.get_pos()) or buttonExit.rect.collidepoint(pygame.mouse.get_pos()):
+        if buttonStart.is_pressed(pygame.mouse.get_pos()) or buttonExit.is_pressed(pygame.mouse.get_pos()):
             if not mouseHoverOn:
                 clickSound.play()
-                mouseHoverOn = True
+                mouseHoverOn = True # Set hover to true to prevent the sound to repeat until the mouse is off the button
         else:
             mouseHoverOn = False
             
