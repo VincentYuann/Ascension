@@ -5,10 +5,10 @@ class Music:
     def __init__(self):
         # Load music (just one at a time)
         self.__menu = "audios/menu.mp3"
-        self.__map1 = "audios/menu.mp3"
-        self.__map2 = "audios/menu.mp3"
-        self.__map3 = "audios/menu.mp3"
-        self.__map4 = "audios/menu.mp3"
+        self.__map1 = "audios/map1.mp3"
+        self.__map2 = "audios/map2.mp3"
+        self.__map3 = "audios/map3.mp3"
+        self.__map4 = "audios/map4.mp3"
         self.__currentTrack = ""
         self.playMenu()
     
