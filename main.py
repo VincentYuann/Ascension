@@ -36,37 +36,42 @@ bounceCount = 0
 # ---------------------------------------------------------------------- BUTTON MECHANICS
 # Create a Button class
 class Button:
-    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128):
+    def __init__(self, x, y, width, height, color, text, font, text_color, alpha=128, radius=15):
         self.rect = pygame.Rect(x, y, width, height)
         self.color = color
         self.text = text
         self.font = font
         self.text_color = text_color
         self.alpha = alpha  # Transparency level (0 = fully transparent, 255 = fully opaque)
+        self.radius = radius
 
-        # Create a surface with per-pixel alpha
         self.surface = pygame.Surface((width, height), pygame.SRCALPHA)
-        self.surface.fill((*color, alpha))  # Add alpha to color
 
     def draw(self, screen):
         # Draw the semi-transparent surface
         screen.blit(self.surface, self.rect.topleft)
 
+        # Draw the rounded rectangle on the surface
+        pygame.draw.rect(self.surface, (*self.color, self.alpha), self.surface.get_rect(), border_radius=self.radius)
+
         # Render and draw the text
         text_surface = self.font.render(self.text, True, self.text_color)
         text_rect = text_surface.get_rect(center=self.rect.center)
         screen.blit(text_surface, text_rect)
+        
+        # Blit the button surface onto the screen
+        screen.blit(self.surface, self.rect.topleft)
 
     def is_pressed(self, pos):
         return self.rect.collidepoint(pos)
 
 # Create a button instance
-button_font = pygame.font.Font(None, 36)
+button_font = pygame.font.Font("freesansbold.ttf", 30)
 color = (0, 0, 0)
 text_color = (255, 255, 255)
 
-buttonStart = Button(200, 470, 200, 50, color, 'Play', button_font, text_color, alpha=30)
-buttonExit = Button(200, 530, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
+buttonStart = Button(200, 550, 200, 50, color, 'Play', button_font, text_color, alpha = 30, radius = 100)
+buttonExit = Button(200, 610, 200, 50, color, 'Exit', button_font, text_color, alpha = 30, radius = 100)
 
 buttonStart_clicked = False  # Track if button is clicked
 buttonExit_clicked = False  # Track if button is clicked
@@ -89,8 +94,21 @@ class Text:
     def draw(self, surface):
         surface.blit(self.__surface, self.getLocation())
 
-titleTextShadow = Text('Ascension', 165, 140, (189, 125, 112), 50)
-titleText = Text('Ascension', 175, 150, (240, 240, 240), 50)
+titleTextShadow = Text('Ascension', 165, 155, (189, 125, 112), 50)
+titleText = Text('Ascension', 175, 165, (240, 240, 240), 50)
+
+goalShadow = Text('Goal of the Game', 55, 255, (203, 125, 112), 14)
+goal = Text('Goal of the Game', 60, 260, (250, 250, 250), 14)
+goal1 = Text('Your mission is to climb to the top by traveling through different maps.', 60, 290, (250, 250, 250), 14)
+goal2 = Text('Each map brings you closer to the peak.', 60, 320, (250, 250, 250), 14)
+goal3 = Text('Talk to NPCs along the way to learn more and enjoy the journey!', 60, 350, (250, 250, 250), 14)
+
+moveShadow = Text('How to Move', 55, 405, (203, 125, 112), 14)
+move = Text('How to Move', 60, 410, (250, 250, 250), 14)
+move1 = Text('Use the left/right arrow keys or WASD to walk.', 60, 440, (250, 250, 250), 14)
+move2 = Text('Use the space bar to jump.', 60, 470, (250, 250, 250), 14)
+move3 = Text('Reach the edge of a map to move to the next area.', 60, 500, (250, 250, 250), 14)
+
 
 # -------------------------------------------------------------- EVENT HANDLER
 
@@ -1080,6 +1098,16 @@ while running:
         buttonExit.draw(screen)
         titleTextShadow.draw(screen)
         titleText.draw(screen)
+        goalShadow.draw(screen)
+        goal.draw(screen)
+        goal1.draw(screen)
+        goal2.draw(screen)
+        goal3.draw(screen)
+        moveShadow.draw(screen)
+        move.draw(screen)
+        move1.draw(screen)
+        move2.draw(screen)
+        move3.draw(screen)
         
         # Makes a clicking sound when the mouse is covering on the menu buttons
         clickSound = pygame.mixer.Sound("audios/clickSound.wav")
