@@ -64,12 +64,32 @@ button_font = pygame.font.Font(None, 36)
 color = (0, 0, 0)
 text_color = (255, 255, 255)
 
-buttonStart = Button(200, 370, 200, 50, color, 'Play', button_font, text_color, alpha=30)
-buttonExit = Button(200, 430, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
+buttonStart = Button(200, 470, 200, 50, color, 'Play', button_font, text_color, alpha=30)
+buttonExit = Button(200, 530, 200, 50, color, 'Exit', button_font, text_color, alpha=30)
 
 buttonStart_clicked = False  # Track if button is clicked
 buttonExit_clicked = False  # Track if button is clicked
 mouseHoverOn = False # Track if mouse is on the button
+
+# ---------------------------------------------------------------------- TEXT MECHANICS
+# Create a Text class
+class Text:
+    # constructor
+    def __init__(self, message = "Pygame", x = 0, y = 0, color = (0,0,0), fontSize = 0):
+        self.__x = x
+        self.__y = y
+        fontObj = pygame.font.Font("freesansbold.ttf", fontSize)
+        self.__surface = fontObj.render(message, True, color)
+
+    def getLocation(self):
+        return (self.__x, self.__y)
+
+    # draw() method implementation
+    def draw(self, surface):
+        surface.blit(self.__surface, self.getLocation())
+
+titleTextShadow = Text('Ascension', 165, 140, (189, 125, 112), 50)
+titleText = Text('Ascension', 175, 150, (240, 240, 240), 50)
 
 # -------------------------------------------------------------- EVENT HANDLER
 
@@ -1045,6 +1065,8 @@ while running:
     if not buttonStart_clicked:
         buttonStart.draw(screen)
         buttonExit.draw(screen)
+        titleTextShadow.draw(screen)
+        titleText.draw(screen)
         
         # Makes a clicking sound when the mouse is covering on the menu buttons
         clickSound = pygame.mixer.Sound("audios/clickSound.wav")
