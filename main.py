@@ -1,8 +1,9 @@
-import math, pygame, sys, time
-from audio import Music
+import pygame, sys, time
+from audio import Music, SFX
 pygame.init()
 pygame.mixer.init()
 music = Music()
+sfx = SFX()
 
 # screen settings
 pygame.display.set_caption('Ascension')
@@ -122,6 +123,7 @@ def eventHandler():
                     jumping = True
                     velY  = jumpingPower
                     jumpingPower = 3
+                    sfx.playJump()
                     
         # during dialogue, press space to unpause the game    
         if talkingToNPC:
@@ -196,6 +198,7 @@ def horizontalCollisions(newChar):
             if bounceCount < 2:
                 storedVelX *= bounceFactor
                 bounceCount += 1
+                sfx.playCollision()
             else:
                 storedVelX = 0 # stop horizontal movement on second collision (can only bounce once)
         return True
@@ -211,6 +214,7 @@ def verticalMove():
     
     charNewY = y
     collision = False
+    wasFalling = falling
 
     if not falling:
         bounceCount = 0
@@ -227,6 +231,7 @@ def verticalMove():
         jumping = True
         velY = jumpingPower
         jumpingPower = 3
+        sfx.playJump()
 
     # turns off gravity while jumping
     if jumping:
@@ -257,8 +262,10 @@ def verticalMove():
         if newChar.bottom > obstacle.top and newChar.bottom < obstacle.bottom:
             
             velY = 0
-            
             y = obstacle.top - charHeight + 1
+            
+            if wasFalling:
+                sfx.playLand()
             
             # check for moving obstacle
             if isinstance(obstacleObject, movingObs):
@@ -279,6 +286,7 @@ def verticalMove():
         elif newChar.top < obstacle.bottom and newChar.top > obstacle.top:
             falling = True
             velY = 0
+            sfx.playCollision()
     
     if collision == True: # cannot bounce horizontally after vertical collision
         bounceCount += 1
@@ -922,7 +930,7 @@ prevDirection = "left"
 
 def playerAnimation():
     
-    global frameIndex, lastFrameTime, prevDirection
+    global frameIndex, lastFrameTime, prevDirection, velY
     
     frameDelay = 10
     frameCount = 10
@@ -954,6 +962,8 @@ def playerAnimation():
         elif holdingRight:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
             screen.blit(walkingRightResized, (x-50, y-60), area=frameRect)
+            if velY == 0:
+                sfx.playWalk()
         else:
             frameRect = (frameWidth, 0, frameWidth, frameHeight)
             screen.blit(notMovingResized, (x-50, y-60), area=frameRect)
@@ -964,12 +974,11 @@ def playerAnimation():
         if jumping or falling:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
             screen.blit(jumpingLeftResized, (x-50, y-60), area=frameRect)
-        elif charging:
-            frameRect = (0, 0, frameWidth, frameHeight/3)
-            screen.blit(walkingLeftResized, (x-50, y-60), area=frameRect)
         elif holdingLeft:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
             screen.blit(walkingLeftResized, (x-50, y-60), area=frameRect)
+            if velY == 0:
+                sfx.playWalk()
         else:
             frameRect = (0, 0, frameWidth, frameHeight)
             screen.blit(notMovingResized, (x-50, y-60), area=frameRect)
@@ -989,26 +998,30 @@ def playerAnimation():
         # preparing to jump
         elif charging:
             if holdingRight:
-                frameRect = (frameWidth, 0, frameWidth, frameHeight/1.1)
-                screen.blit(walkingRightResized, (x-50, y-60), area=frameRect)
+                frameRect = (frameWidth, 0, frameWidth, frameHeight/1.3)
+                screen.blit(walkingRightResized, (x-50, y-50), area=frameRect)
             elif holdingLeft:
-                frameRect = (frameWidth, 0, frameWidth, frameHeight/1.1)
-                screen.blit(walkingLeftResized, (x-50, y-60), area=frameRect)
+                frameRect = (frameWidth, 0, frameWidth, frameHeight/1.3)
+                screen.blit(walkingLeftResized, (x-50, y-50), area=frameRect)
             else:
                 if prevDirection == "right":
-                    frameRect = (frameWidth, 0, frameWidth, frameHeight/1.1)
-                    screen.blit(notMovingResized, (x-50, y-60), area=frameRect)
+                    frameRect = (frameWidth, 0, frameWidth, frameHeight/1.3)
+                    screen.blit(notMovingResized, (x-50, y-50), area=frameRect)
                 elif prevDirection == "left":
-                    frameRect = (0, 0, frameWidth, frameHeight/1.1)
-                    screen.blit(notMovingResized, (x-50, y-60), area=frameRect)
+                    frameRect = (0, 0, frameWidth, frameHeight/1.3)
+                    screen.blit(notMovingResized, (x-50, y-50), area=frameRect)
                 
         # attempting to walk
         elif holdingRight:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
             screen.blit(walkingRightResized, (x-50, y-60), area=frameRect)
+            if velY == 0:
+                sfx.playWalk()
         elif holdingLeft:
             frameRect = (frameIndex * frameWidth, 0, frameWidth, frameHeight)
             screen.blit(walkingLeftResized, (x-50, y-60), area=frameRect)
+            if velY == 0:
+                sfx.playWalk()
         
         # not touching anything
         elif prevDirection == "right":

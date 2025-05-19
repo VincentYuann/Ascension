@@ -48,3 +48,32 @@ class Music:
     
     def unpauseMusic(self):
         pygame.mixer.music.unpause()
+        
+class SFX:
+    def __init__(self):
+        self.__jump = pygame.mixer.Sound("audios/jump.mp3")
+        self.__land = pygame.mixer.Sound("audios/land.mp3")
+        self.__walk = pygame.mixer.Sound("audios/walk.mp3")
+        self.__collision = pygame.mixer.Sound("audios/collision.mp3")
+        self.__walkChannel = pygame.mixer.Channel(0)
+        
+    def playJump(self):
+        self.__jump.play()
+        
+    def playLand(self):
+        self.__land.play()
+        
+    def playWalk(self):
+        if not self.__walkChannel.get_busy():
+            self.__walkChannel.play(self.__walk)
+        
+    def playCollision(self):
+        self.__collision.play()
+    
+    
+        
+        
+        
+        
+        
+        
