@@ -10,7 +10,6 @@ class Music:
         self.__map3 = "audios/map3.mp3"
         self.__map4 = "audios/map4.mp3"
         self.__currentTrack = ""
-        self.playMenu()
     
     def currentTrack(self):
         return self.__currentTrack

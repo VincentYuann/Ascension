@@ -223,7 +223,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 3
+currentScreen = 0
 maxScreens = 3
 
 # applies jumping and gravity
@@ -1052,14 +1052,18 @@ def playerAnimation():
 def BGMs():
     music.setMusicVol(.5)
     
-    if currentScreen == 0 and music.currentTrack() != "map1":
-        music.playMap1()
-    elif currentScreen == 1 and music.currentTrack() != "map2":
-        music.playMap2()
-    elif currentScreen == 2 and music.currentTrack() != "map3":
-        music.playMap3()
-    elif currentScreen == 3 and music.currentTrack() != "map4":
-        music.playMap4()
+    if not buttonStart_clicked and music.currentTrack() != "menu":
+        music.playMenu()
+    
+    elif buttonStart_clicked:
+        if currentScreen == 0 and music.currentTrack() != "map1":
+            music.playMap1()
+        elif currentScreen == 1 and music.currentTrack() != "map2":
+            music.playMap2()
+        elif currentScreen == 2 and music.currentTrack() != "map3":
+            music.playMap3()
+        elif currentScreen == 3 and music.currentTrack() != "map4":
+            music.playMap4()
      
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
