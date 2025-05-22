@@ -11,7 +11,10 @@ canvasWidth, canvasHeight = 600.0, 800.0
 screen = pygame.display.set_mode((canvasWidth, canvasHeight))
 
 # fps setting
+tickSpeed = 120
 clock = pygame.time.Clock()
+startTimer = True
+
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
@@ -32,6 +35,14 @@ falling = False
 storedVelX = 0
 bounceFactor = -.7
 bounceCount = 0
+
+# ---------------------------------------------------------------------- TIMER
+def timer():
+    elapsedTime = pygame.time.get_ticks() - startTick
+    font = pygame.font.Font(None, 50)
+    time_str = f"{elapsedTime/1000}" 
+    text_surface = font.render(time_str, True, (255, 255, 255))  # white color
+    screen.blit(text_surface, (250, 20))
 
 # ---------------------------------------------------------------------- BUTTON MECHANICS
 # Create a Button class
@@ -1083,6 +1094,10 @@ while running:
     # If the button was clicked, continue with game logic
     if buttonStart_clicked:
         # clear screen and redraw character at new position
+        if startTimer == True:
+            startTick = pygame.time.get_ticks()
+            startTimer = False
+        timer()
         updateScreen()
         drawNPC()
         character = pygame.Rect(x, y, charWidth, charHeight)
@@ -1095,6 +1110,7 @@ while running:
         drawObs()
         npcInteraction()
         playerAnimation()
+        timer()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
@@ -1126,8 +1142,8 @@ while running:
     if buttonExit_clicked:
         pygame.quit()
         sys.exit()
-
-    clock.tick(120)  # controls movement on a set fps
+    
+    clock.tick(tickSpeed)  # controls movement on a set fps
     pygame.display.update()  # show updated
 
 #----------------------------------------------------------------------------------------------
