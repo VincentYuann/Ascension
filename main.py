@@ -38,10 +38,20 @@ bounceCount = 0
 
 # ---------------------------------------------------------------------- TIMER
 def timer():
+    
+    global seconds, minutes
+    
     elapsedTime = pygame.time.get_ticks() - startTick
+    
+    totalSeconds = elapsedTime // 1000
+    minutes = totalSeconds // 60
+    seconds = totalSeconds % 60
+    
+    
     font = pygame.font.Font(None, 50)
-    time_str = f"{elapsedTime/1000}" 
-    text_surface = font.render(time_str, True, (255, 255, 255))  # white color
+    time_str = f"{minutes:02d}:{seconds:02d}" 
+    text_surface = font.render(time_str, True, (255, 255, 255))
+    
     screen.blit(text_surface, (250, 20))
 
 # ---------------------------------------------------------------------- BUTTON MECHANICS
