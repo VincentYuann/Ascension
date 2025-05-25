@@ -100,7 +100,7 @@ mouseHoverOn = False # Track if mouse is on the button
 
 # ---------------------------------------------------------------------- TEXT MECHANICS
 # Create a Text class
-class Text:
+class Text :
     # constructor
     def __init__(self, message = "Pygame", x = 0, y = 0, color = (0,0,0), fontSize = 0):
         self.__x = x
@@ -526,7 +526,7 @@ def storeSlippingObs():
         slippingObsList[1].append(obs)
         
     # map 4
-    slip = staticObs(350, 600, 70, 500, "images/skypillar.png")
+    slip = staticObs(350, 600, 70, 500, "images/skypillarIce.png")
     screen0SlippingObsList = [slip]
     for obs in screen0SlippingObsList:
         slippingObsList[3].append(obs)
@@ -596,12 +596,12 @@ def storeStaticObs() :
             m3objExists = False
     
     # map 4
-    right1 = staticObs(550, 300, 80, 500, "images/skypillar.png")
+    right1 = staticObs(550, 300, 80, 500, "images/skypillar3.png")
     right2 = staticObs(550, 55, 80, 120, "images/skypillar.png")
-    left1 = staticObs(0, 300, 30, 50, "images/skyblock.png")
-    left2 = staticObs(100, 710, 85, 40, "images/skyblock.png")
-    left3 = staticObs(220, 400, 20, 100, "images/skypillar.png")
-    left4 = staticObs(150, 200, 20, 60, "images/skypillar.png")
+    left1 = staticObs(0, 300, 30, 20, "images/skyblock.png")
+    left2 = staticObs(100, 710, 90, 30, "images/skyblock1.png")
+    left3 = staticObs(220, 400, 20, 100, "images/skypillar2.png")
+    left4 = staticObs(150, 200, 20, 60, "images/skypillar4.png")
     screen3StaticObsList = [right1, left1, left2, left3, left4, right2]
     for obs in screen3StaticObsList:
         staticObsList[3].append(obs)
@@ -702,7 +702,7 @@ def updateScreen():
         screen.blit(backgroundMap3, (0,0))
             
     elif currentScreen == 3:
-        backgroundMap4 = pygame.transform.scale(pygame.image.load("images/hollow spires.jpg").convert(), (canvasWidth, canvasHeight)) 
+        backgroundMap4 = pygame.transform.scale(pygame.image.load("images/hollowSpires1.png").convert(), (canvasWidth, canvasHeight)) 
         screen.blit(backgroundMap4, (0,0))
 
 # ----------------------------------------------------NPC
