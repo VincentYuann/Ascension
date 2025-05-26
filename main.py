@@ -244,7 +244,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 3
+currentScreen = 0
 maxScreens = 3
 
 # applies jumping and gravity
@@ -513,7 +513,7 @@ def storeSlippingObs():
     # (x, y, width, height, image)
     
     # map 1
-    obs1 = staticObs(150, 260, 120, 15, "images/slippery.png")
+    obs1 = staticObs(150, 260, 120, 20, "images/slippery.png")
     screen0SlippingObsList = [obs1]
     for obs in screen0SlippingObsList:
         slippingObsList[0].append(obs)
@@ -550,11 +550,11 @@ def storeStaticObs() :
     
     # map 1
     floor = staticObs(0,760,600,40,"images/platform3.png")
-    obs1 = staticObs(350, 660, 100, 20, "images/rock1.png")
+    obs1 = staticObs(350, 660, 100, 15, "images/rock1.png")
     obs2 = staticObs(100, 580, 100, 20, "images/rock1.png")   
     obs3 = staticObs(450, 500, 100, 20, "images/rock1.png")
     obs4 = staticObs(200, 420, 100, 20, "images/rock1.png")
-    obs5 = staticObs(350, 340, 40, 20, "images/smallRock.png")  
+    obs5 = staticObs(350, 340, 40, 15, "images/smallRock.png")  
     obs6 = staticObs(400, 180, 100, 20, "images/rock1.png")  
     obs7 = staticObs(250, 100, 100, 25, "images/smallRock.png")
     screen0StaticObsList = [floor, obs1, obs2, obs3, obs4, obs5, obs6, obs7]
