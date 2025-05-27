@@ -1,5 +1,6 @@
 import pygame, sys, time
 from audio import Music, SFX
+from dialogueBox import DialogueBox
 pygame.init()
 pygame.mixer.init()
 music = Music()
@@ -980,10 +981,6 @@ def playerAnimation():
         frameDelay = 0.1
         frameCount = 8
     
-    #elif charging:
-    #    frameWidth = 
-    #    frameHeight = 
-    
     else: # walking
         frameDelay = 0.15
         frameCount = 4
@@ -1085,7 +1082,10 @@ def BGMs():
             music.playMap3()
         elif currentScreen == 3 and music.currentTrack() != "map4":
             music.playMap4()
-     
+
+font = pygame.font.SysFont(None, 28)
+text = "This text is being typed out one character at a time. This is testing DialogueBox class from dialogueBox.py. The acceptance criteria for my task was to create this box. Timmy should find a way to use it."
+dialogue = DialogueBox(screen, text, font)
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
@@ -1121,6 +1121,8 @@ while running:
         npcInteraction()
         playerAnimation()
         timer()
+        dialogue.update()
+        dialogue.draw()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
@@ -1159,4 +1161,3 @@ while running:
 #----------------------------------------------------------------------------------------------
 pygame.quit()
 sys.exit()
-# commit
