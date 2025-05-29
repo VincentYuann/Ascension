@@ -1114,7 +1114,7 @@ while running:
         
         if currentScreen == 4:
             #if colliderate:
-            gate = pygame.transform.scale(pygame.image.load("images/ending.JPG").convert_alpha(), (200, 200))
+            gate = pygame.transform.scale(pygame.image.load("images/gate.png").convert_alpha(), (200, 200))
             gateRect = gate.get_rect(center = (300, 150))
             screen.blit(gate, gateRect)
             
