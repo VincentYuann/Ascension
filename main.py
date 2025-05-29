@@ -806,22 +806,18 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
 
 class NPC:
     # creates varables based on arguments
-    def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY, npcNum, spriteSheet):
+    def __init__(self, x, y, width, height, color, dialogue, npcNum, spriteSheet):
         self.x = x
         self.y = y
         self.width = width
         self.height = height
         self.color = color
         self.dialogue = dialogue
-        self.fontSize = fontSize
-        self.fontColor = fontColor
-        self.textBoxColor = textBoxColor
-        self.dialogueX = dialogueX
-        self.dialogueY = dialogueY
         self.talked = False
         self.spriteSheet = pygame.image.load(f'characters/{spriteSheet}').convert_alpha()
         self.counter = 0
         self.npcNum = npcNum
+        self.dialogueBox = DialogueBox(screen, dialogue, font)
         
         # load the NPC's sprite image
         # loads the image from the file path provided and # scale the image to match NPC's size
@@ -854,25 +850,8 @@ class NPC:
     # prints npc dialogue
     def printDialogue(self):
         
-        # seperates dialogue into individual lines
-        dialogueList = self.dialogue.split("\n")
-        
-        dialogueList.append('Press Space to Continue')
-        fontDialogue = pygame.font.Font(None, self.fontSize)
-        nextLineIncrement = self.fontSize
-        
-        for line in dialogueList:
-            # creates text dialogue
-            text = fontDialogue.render(line, True, self.fontColor)
-            
-            # creates text box background
-            textBox = text.get_rect(topleft=(self.dialogueX, self.dialogueY + nextLineIncrement))
-            
-            # prints them
-            pygame.draw.rect(screen, self.textBoxColor, textBox.inflate(10,10))
-            screen.blit(text,textBox)
-            
-            nextLineIncrement += self.fontSize
+        self.dialogueBox.update()
+        self.dialogueBox.draw()
             
     def haveTheyTalked(self):
         return self.talked
@@ -932,13 +911,13 @@ def storeNPC():
     #   dialogue, fontSize, fontColor,
     #   textBoxColor, text x position, text y position, npcNum, spriteSheet )
 
-    npc1 = NPC(100,700,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 1, 'npc1.png')
+    npc1 = NPC(100,700,30,50,'clear', 'Still, you rise. Is it ignorance? Or arrogance? The fall did not kill you. No, something far greater cast you down. Climb, if you wish to know why. But the sky will not welcome you.', 1, 'npc1.png')
 
-    npc2 = NPC(200,650,60,100,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 2, 'npc2.png')
+    npc2 = NPC(200,650,60,100,'clear', "You stink of regret. You poisoned them. With words, with promises. And when the plague, famine, and sickness took hold, you neglected them. You sealed them away, left them to fester, to drown in their own filth. They cried your name and pleaded for salvation, but your walls stood high, your doors shut tight. Tell me, do you still hear their echoes? The wails from beneath and the sound of fists upon the gates?", 2, 'npc2.png')
    
-    npc3 = NPC(300, 500, 40, 76, 'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 3, 'Namless Knight spritesheet.png')
+    npc3 = NPC(300, 500, 40, 76, 'clear', "This place was your kingdom. These were your people. Once, they flourished beneath your rule. A golden age, they called it. They built statues in your name, sang praises to the heavens for their blessed king. Wealth changed you, and your reign weakened. And when the rival nations saw opportunity lay siege to our capitol, when the walls trembled and the flames rose, where were you when the people needed your leadership the most? Did your throne protect them? Did your crown shield them from the sword? You fled. Left them to die in the streets, while you sought refuge in the shadows. A coward in a king’s mantle.", 3, 'Namless Knight spritesheet.png')
     
-    npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
+    npc4 = NPC(-7,240,30,50,'clear', "A king does not forsake his people, but you’ve failed to bear the true weight of kingship, and the Divine do not forget. You have come far and you know what awaits? Did you hope for absolution? For the gates to part? Tell me, did they have such luxury when you turned away? Did the plague victims bargain? Did the dying soldiers plead? Did the burning city whisper apologies to the dead? You were denied. You are the exile of heaven, the wretched who would not kneel. Climb, if you wish for redemption", 4, 'NPC4.png')
 
     # create a list where each index corresponds to a map 
     npcList = [
@@ -1102,8 +1081,6 @@ def BGMs():
             music.playMap5()
 
 font = pygame.font.SysFont(None, 28)
-text = "This text is being typed out one character at a time. This is testing DialogueBox class from dialogueBox.py. The acceptance criteria for my task was to create this box. Timmy should find a way to use it."
-dialogue = DialogueBox(screen, text, font)
         
 # --------------------------------------------------------------------- INITIAL FUNCTION CALLS
 storeSlippingObs()
@@ -1134,8 +1111,6 @@ while running:
         verticalMove()
         calculateHorizontalDirection()
         playerAnimation()
-        dialogue.update()
-        dialogue.draw()
         
         if currentScreen == 4:
             #if colliderate:
@@ -1167,8 +1142,6 @@ while running:
             drawObs()
             drawNPC()
             npcInteraction()
-            dialogue.update()
-            dialogue.draw()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:

@@ -2,7 +2,7 @@ import pygame
 import time
 
 class DialogueBox:
-    def __init__(self, surface, text, font, width=600, height=150, padding=20, typingSpeed=30):
+    def __init__(self, surface, text, font, width=600, height=150, padding=20, typingSpeed=10):
         self.__surface = surface
         self.__width = width
         self.__height = height
@@ -12,7 +12,7 @@ class DialogueBox:
         # the rectangle area where the dialogue box will be drawn
         self.__boxRect = pygame.Rect(
             (surface.get_width() - width) // 2,
-            surface.get_height() - height - 30,
+            surface.get_height() - height - 600,
             width,
             height
         )
