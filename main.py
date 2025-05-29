@@ -614,7 +614,7 @@ def storeStaticObs() :
         staticObsList[3].append(obs)
         
     # map 5
-    m5o1 = staticObs(0, 600, 600, 60, "images/skyblock.png")
+    m5o1 = staticObs(0, 600, 450, 50, "images/glassblock.png")
     screen4StaticObsList = [m5o1]
     for obs in screen4StaticObsList:
         staticObsList[4].append(obs)
