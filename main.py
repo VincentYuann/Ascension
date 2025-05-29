@@ -12,10 +12,9 @@ canvasWidth, canvasHeight = 600.0, 800.0
 screen = pygame.display.set_mode((canvasWidth, canvasHeight))
 
 # fps setting
-tickSpeed = 120
+tickSpeed = 80
 clock = pygame.time.Clock()
 startTimer = True
-
 
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
@@ -36,6 +35,9 @@ falling = False
 storedVelX = 0
 bounceFactor = -.7
 bounceCount = 0
+
+# ending setting
+fallingCinematicEnding = False
 
 # ---------------------------------------------------------------------- TIMER
 def timer():
@@ -225,7 +227,7 @@ def horizontalCollisions(newChar):
     
     # if the player hits an obstacle horizontally
     index = newChar.collidelist(collisionList)
-    if index > -1:
+    if index > -1 and fallingCinematicEnding == False:
         obstacle = collisionList[index]
         # checks if collision was left or right
         if newChar.left < obstacle.right and newChar.left > obstacle.left:
@@ -245,8 +247,8 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 0
-maxScreens = 3
+currentScreen = 4
+maxScreens = 4
 
 # applies jumping and gravity
 def verticalMove():
@@ -284,14 +286,18 @@ def verticalMove():
     
     # gravity
     else:
-        velY += accelY 
-        charNewY += velY
+        # Ending scene falling has no acceleration
+        if fallingCinematicEnding:
+            charNewY += 4
+        else:
+            velY += accelY 
+            charNewY += velY
 
         
     # checks for vertical collisions
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
     index = newChar.collidelist(collisionList)
-    if index > -1:
+    if index > -1 and fallingCinematicEnding == False:
 
         obstacle = collisionList[index]
         obstacleObject = collisionObjectList[index]
@@ -366,9 +372,9 @@ def calculateHorizontalDirection():
         
 #---------------------------------------------------------------------------------- OBSTACLES
 # list storing moving obstacles
-slippingObsList = [[], [], []]
-movingObsList = [[], [], []]
-staticObsList = [[], [], []]
+slippingObsList = [[], [], [], []]
+movingObsList = [[], [], [], []]
+staticObsList = [[], [], [], []]
 collisionList = []
 collisionObjectList = []
 
@@ -508,7 +514,7 @@ def storeSlippingObs():
     global slippingObsList
 
     # resets list for that screen
-    slippingObsList = [[], [], [], []]
+    slippingObsList = [[], [], [], [], []]
     
     # make obstacles with the following arguments:
     # (x, y, width, height, image)
@@ -544,7 +550,7 @@ def storeStaticObs() :
     global staticObsList
     
     # resets list for that screen
-    staticObsList = [[], [], [], []]
+    staticObsList = [[], [], [], [], []]
     
     # make obstacles with the following arguments:
     # (x, y, width, height, image)
@@ -606,6 +612,12 @@ def storeStaticObs() :
     screen3StaticObsList = [right1, left1, left2, left3, left4, right2]
     for obs in screen3StaticObsList:
         staticObsList[3].append(obs)
+        
+    # map 5
+    m5o1 = staticObs(0, 600, 600, 60, "images/skyblock.png")
+    screen4StaticObsList = [m5o1]
+    for obs in screen4StaticObsList:
+        staticObsList[4].append(obs)
     
 # stores and adds moving obstacles to movingObsList
 def storeMovingObs():
@@ -613,7 +625,7 @@ def storeMovingObs():
     global movingObsList
 
     # resets list for that screen
-    movingObsList = [[], [], [], []]
+    movingObsList = [[], [], [], [], []]
     
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY, image path)
@@ -705,9 +717,12 @@ def updateScreen():
     elif currentScreen == 3:
         backgroundMap4 = pygame.transform.scale(pygame.image.load("images/hollowSpires1.png").convert(), (canvasWidth, canvasHeight)) 
         screen.blit(backgroundMap4, (0,0))
+    
+    elif currentScreen == 4:
+        backgroundMap4 = pygame.transform.scale(pygame.image.load("images/ending.JPG").convert(), (canvasWidth, canvasHeight)) 
+        screen.blit(backgroundMap4, (0,0))
 
 # ----------------------------------------------------NPC
-
 npcCollisionList = []
 npcList = []
 talkingToNPC = False
@@ -751,7 +766,6 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
             if counter == 749:
                 npc.resetCounter()
 
-
     # for npc3
     elif currentScreen == 2:
         if npcNum == 3:
@@ -768,7 +782,7 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
                 
             if counter == 124:
                 npc.resetCounter()
-    
+
     # for npc4
     elif currentScreen == 3:
         if npcNum == 4:
@@ -791,7 +805,6 @@ def drawNPCSprite(npcNum, spriteSheet, counter, x, y):
                 npc.resetCounter()
 
 class NPC:
-    
     # creates varables based on arguments
     def __init__(self, x, y, width, height, color, dialogue, fontSize, fontColor, textBoxColor, dialogueX, dialogueY, npcNum, spriteSheet):
         self.x = x
@@ -820,7 +833,6 @@ class NPC:
 
         # create a separate Rect for collision detection
         self.npc = pygame.Rect(self.x, self.y, self.width, self.height)
-        
         
     # draws the npc
     def draw(self):
@@ -882,7 +894,7 @@ def npcInteraction():
     index = character.collidelist(npcCollisionList[currentScreen])
     # if no NPC is hit (index == -1), exit the function
     if index > -1:
-    
+
         npc = npcList[currentScreen][0]
         # if npc was not talked to previously
         if npc.haveTheyTalked() == False:
@@ -928,20 +940,21 @@ def storeNPC():
     
     npc4 = NPC(-7,240,30,50,'clear', 'dialogue example', 20, 'white', 'green', 100, 100, 4, 'NPC4.png')
 
-
     # create a list where each index corresponds to a map 
     npcList = [
         [npc1],  # Map 1
         [npc2],  # Map 2
         [npc3],  # Map 3
-        [npc4]   # Map 4 
+        [npc4],   # Map 4
+        [] # Map 5 cutscene no NPC
     ]
     
     npcCollisionList = [
         [npc1],  # Map 1
         [npc2],  # Map 2
         [npc3],  # Map 3
-        [npc4]   # Map 4 
+        [npc4],   # Map 4
+        [] # Map 5 cutscene no NPC
     ]
     
     # create proper collision rects for all NPCs
@@ -1074,6 +1087,8 @@ def BGMs():
         music.playMenu()
     
     elif buttonStart_clicked:
+#         if fallingCinematicEnding:
+#              music.playMap5()
         if currentScreen == 0 and music.currentTrack() != "map1":
             music.playMap1()
         elif currentScreen == 1 and music.currentTrack() != "map2":
@@ -1082,6 +1097,8 @@ def BGMs():
             music.playMap3()
         elif currentScreen == 3 and music.currentTrack() != "map4":
             music.playMap4()
+        elif currentScreen == 4 and music.currentTrack() != "map5":
+            music.playMap5()
 
 font = pygame.font.SysFont(None, 28)
 text = "This text is being typed out one character at a time. This is testing DialogueBox class from dialogueBox.py. The acceptance criteria for my task was to create this box. Timmy should find a way to use it."
@@ -1107,22 +1124,46 @@ while running:
         if startTimer == True:
             startTick = pygame.time.get_ticks()
             startTimer = False
+
         timer()
         updateScreen()
-        drawNPC()
         character = pygame.Rect(x, y, charWidth, charHeight)
-        # hitbox
-        # pygame.draw.rect(screen, "cyan", character, 2)
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
         calculateHorizontalDirection()
-        drawObs()
-        npcInteraction()
         playerAnimation()
-        timer()
         dialogue.update()
         dialogue.draw()
+        
+        if currentScreen == 4:
+            #if colliderate:
+            gate = pygame.transform.scale(pygame.image.load("images/ending.JPG").convert_alpha(), (100, 100))
+            gateRect = gate.get_rect(topleft = (300, 500))
+            screen.blit(gate, gateRect)
+            
+            if gateRect.colliderect(character):
+                fallingCinematicEnding = True
+    
+        # Falling scene disables obstacle and NPC interactions with the character
+        if fallingCinematicEnding:
+            # Ending scene endings when the character reaches the bottom of map 1
+            if currentScreen == 0 and (y + charHeight) >= canvasHeight:
+                y = canvasHeight - 2 * charHeight
+                # Sound effect of the body slamming on the ground
+                
+                # The screen fades black and restarts
+                
+                # Ends the scene
+                fallingCinematicEnding = False
+        else:
+            if currentScreen == 0 and (y + charHeight) >= canvasHeight:
+                x, y = 300, canvasHeight - 2 * charHeight 
+            drawObs()
+            drawNPC()
+            npcInteraction()
+            dialogue.update()
+            dialogue.draw()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:

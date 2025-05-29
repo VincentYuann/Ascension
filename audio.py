@@ -9,6 +9,7 @@ class Music:
         self.__map2 = "audios/map2.mp3"
         self.__map3 = "audios/map3.mp3"
         self.__map4 = "audios/map4.mp3"
+        self.__map5 = "audios/map5 - Song of Despair.mp3"
         self.__currentTrack = ""
     
     def currentTrack(self):
@@ -38,6 +39,11 @@ class Music:
         pygame.mixer.music.load(self.__map4)
         pygame.mixer.music.play(-1)
         self.__currentTrack = "map4"
+    
+    def playMap5(self, startingTime = 5.0, musicFadeIn_ms = 2):
+        pygame.mixer.music.load(self.__map5)
+        pygame.mixer.music.play(-1)
+        self.__currentTrack = "map5"
         
     def setMusicVol(self, volume):
         pygame.mixer.music.set_volume(volume) # 0.0 to 1.0
