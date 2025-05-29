@@ -1156,6 +1156,7 @@ while running:
                 # Ending scene endings when the character reaches the bottom of map 1
                 if y + charHeight >= 760:
                     # Sound effect of the body slamming on the ground
+                    sfx.playMudCollide()
                     # The screen fades black and restarts
                     y = y + charHeight
                     fallingEnding = False

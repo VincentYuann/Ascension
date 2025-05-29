@@ -60,6 +60,7 @@ class SFX:
         self.__land = pygame.mixer.Sound("audios/land.mp3")
         self.__walk = pygame.mixer.Sound("audios/walk.mp3")
         self.__collision = pygame.mixer.Sound("audios/collision.mp3")
+        self.__mudCollide = pygame.mixer.Sound("audios/mudCollide1.mp3")
         self.__walkChannel = pygame.mixer.Channel(0)
         
     def playJump(self):
@@ -74,6 +75,9 @@ class SFX:
         
     def playCollision(self):
         self.__collision.play()
+        
+    def playMudCollide(self):
+        self.__mudCollide.play()
     
     
         
