@@ -37,7 +37,7 @@ bounceFactor = -.7
 bounceCount = 0
 
 # ending setting
-fallingCinematicEnding = False
+fallingEnding = False
 
 # ---------------------------------------------------------------------- TIMER
 def timer():
@@ -227,7 +227,7 @@ def horizontalCollisions(newChar):
     
     # if the player hits an obstacle horizontally
     index = newChar.collidelist(collisionList)
-    if index > -1 and fallingCinematicEnding == False:
+    if index > -1 and fallingEnding == False:
         obstacle = collisionList[index]
         # checks if collision was left or right
         if newChar.left < obstacle.right and newChar.left > obstacle.left:
@@ -287,8 +287,8 @@ def verticalMove():
     # gravity
     else:
         # Ending scene falling has no acceleration
-        if fallingCinematicEnding:
-            charNewY += 4
+        if fallingEnding:
+            charNewY += 6
         else:
             velY += accelY 
             charNewY += velY
@@ -297,7 +297,7 @@ def verticalMove():
     # checks for vertical collisions
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
     index = newChar.collidelist(collisionList)
-    if index > -1 and fallingCinematicEnding == False:
+    if index > -1 and fallingEnding == False:
 
         obstacle = collisionList[index]
         obstacleObject = collisionObjectList[index]
@@ -1081,15 +1081,16 @@ def playerAnimation():
             screen.blit(notMovingResized, (x-50, y-60), area=frameRect)
 
 def BGMs():
-    music.setMusicVol(.5)
+    music.setMusicVol(.6)
     
     if not buttonStart_clicked and music.currentTrack() != "menu":
         music.playMenu()
     
     elif buttonStart_clicked:
-#         if fallingCinematicEnding:
-#              music.playMap5()
-        if currentScreen == 0 and music.currentTrack() != "map1":
+        if fallingEnding:
+         if music.currentTrack() != "map5":
+            music.playMap5()
+        elif currentScreen == 0 and music.currentTrack() != "map1":
             music.playMap1()
         elif currentScreen == 1 and music.currentTrack() != "map2":
             music.playMap2()
@@ -1138,27 +1139,30 @@ while running:
         
         if currentScreen == 4:
             #if colliderate:
-            gate = pygame.transform.scale(pygame.image.load("images/ending.JPG").convert_alpha(), (100, 100))
-            gateRect = gate.get_rect(topleft = (300, 500))
+            gate = pygame.transform.scale(pygame.image.load("images/ending.JPG").convert_alpha(), (200, 200))
+            gateRect = gate.get_rect(center = (300, 150))
             screen.blit(gate, gateRect)
             
             if gateRect.colliderect(character):
-                fallingCinematicEnding = True
+                fallingEnding = True
     
         # Falling scene disables obstacle and NPC interactions with the character
-        if fallingCinematicEnding:
-            # Ending scene endings when the character reaches the bottom of map 1
-            if currentScreen == 0 and (y + charHeight) >= canvasHeight:
-                y = canvasHeight - 2 * charHeight
-                # Sound effect of the body slamming on the ground
+        if fallingEnding:
+            if currentScreen == 0:
+                floor = pygame.transform.scale(pygame.image.load("images/platform3.png").convert_alpha(), (600, 40))
+                floorRect = gate.get_rect(topleft = (0, 760))
+                screen.blit(floor, floorRect)
                 
-                # The screen fades black and restarts
-                
-                # Ends the scene
-                fallingCinematicEnding = False
+                # Ending scene endings when the character reaches the bottom of map 1
+                if y + charHeight >= 760:
+                    # Sound effect of the body slamming on the ground
+                    # The screen fades black and restarts
+                    y = y + charHeight
+                    fallingEnding = False
+
         else:
             if currentScreen == 0 and (y + charHeight) >= canvasHeight:
-                x, y = 300, canvasHeight - 2 * charHeight 
+                y = 760 - charHeight 
             drawObs()
             drawNPC()
             npcInteraction()
