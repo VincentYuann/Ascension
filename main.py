@@ -19,7 +19,7 @@ startTimer = True
 # ---------------------------------------------------------------------- CHARACTER VARIABLES
 # character setting
 charWidth, charHeight = 2239/47, 1468/23  # size of character
-x, y = 430, 40  # initial position
+x, y = 0, 300  # initial position
 prevX = 0
 direction = "still"
 velX, velY, accelY, friction = 4.5, 4, .3, .5  # horizontal and vertical speed
@@ -614,7 +614,7 @@ def storeStaticObs() :
         staticObsList[3].append(obs)
         
     # map 5
-    m5o1 = staticObs(0, 600, 450, 50, "images/glassblock.png")
+    m5o1 = staticObs(0, 650, 400, 40, "images/glassblock.png")
     screen4StaticObsList = [m5o1]
     for obs in screen4StaticObsList:
         staticObsList[4].append(obs)
@@ -1104,23 +1104,32 @@ while running:
             startTimer = False
 
         timer()
-        updateScreen()
-        character = pygame.Rect(x, y, charWidth, charHeight)
+        updateScreen()   
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
         calculateHorizontalDirection()
-        playerAnimation()
+        character = pygame.Rect(x, y, charWidth, charHeight)
         
         if currentScreen == 4:
             #if colliderate:
-            gate = pygame.transform.scale(pygame.image.load("images/gate.png").convert_alpha(), (200, 200))
-            gateRect = gate.get_rect(center = (300, 150))
-            screen.blit(gate, gateRect)
+            gateRect = pygame.Rect(0, 0, 240, 290)
+            gateRect.center = (300, 230) # Reposition the rect from its center
+            gate = pygame.image.load("images/gate.png").convert_alpha()
+            gateOpen = pygame.transform.scale(gate.subsurface(0, 0, 360, 320), gateRect.size)
+            gateClose = pygame.transform.scale(gate.subsurface(0, 360, 360, 320), gateRect.size)
             
+            # See if the character touches the gate
             if gateRect.colliderect(character):
                 fallingEnding = True
-    
+            
+            # Activate ending
+            if fallingEnding: 
+                screen.blit(gateClose, gateRect) # If ending is true, close the gate and let the character fall
+            else:
+                screen.blit(gateOpen, gateRect) # If ending isn't triggered, keep the gate open
+            
+                
         # Falling scene disables obstacle and NPC interactions with the character
         if fallingEnding:
             if currentScreen == 0:
@@ -1142,6 +1151,8 @@ while running:
             drawObs()
             drawNPC()
             npcInteraction()
+        
+        playerAnimation()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
