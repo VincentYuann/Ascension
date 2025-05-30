@@ -1144,18 +1144,20 @@ while running:
                         landingTimer = seconds
                         # Sound effect of the body slamming on the ground
                         sfx.playMudCollide()
-                        # The screen fades black and restarts
                     
                     # If current time has passed enough seconds, restart the game
                     if (seconds - landingTimer) > 5:
                         landingTimer = False
                         fallingEnding = False
+                    else:
+                        # The screen fades black upon falling
+                        pass
 
         else:
             drawObs()
             drawNPC()
             npcInteraction()
-        
+
         playerAnimation()
         
     # Only draw the button if it hasn't been clicked
