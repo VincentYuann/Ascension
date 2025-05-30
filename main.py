@@ -38,6 +38,7 @@ bounceCount = 0
 
 # ending setting
 fallingEnding = False
+landingTimer = False
 
 # ---------------------------------------------------------------------- TIMER
 def timer():
@@ -288,7 +289,7 @@ def verticalMove():
     else:
         # Ending scene falling has no acceleration
         if fallingEnding:
-            charNewY += 3
+            charNewY += 20
         else:
             velY += accelY 
             charNewY += velY
@@ -297,7 +298,7 @@ def verticalMove():
     # checks for vertical collisions
     newChar = pygame.Rect(x, charNewY, charWidth, charHeight)
     index = newChar.collidelist(collisionList)
-    if index > -1 and fallingEnding == False:
+    if (index > -1 and fallingEnding == False) or (index > -1 and currentScreen == 0 and y >= 600):
 
         obstacle = collisionList[index]
         obstacleObject = collisionObjectList[index]
@@ -1103,8 +1104,8 @@ while running:
             startTick = pygame.time.get_ticks()
             startTimer = False
 
+        updateScreen()
         timer()
-        updateScreen()   
         updatePrevXLocation()
         horizontalMove()
         verticalMove()
@@ -1128,8 +1129,7 @@ while running:
                 screen.blit(gateClose, gateRect) # If ending is true, close the gate and let the character fall
             else:
                 screen.blit(gateOpen, gateRect) # If ending isn't triggered, keep the gate open
-            
-                
+                  
         # Falling scene disables obstacle and NPC interactions with the character
         if fallingEnding:
             if currentScreen == 0:
@@ -1139,15 +1139,19 @@ while running:
                 
                 # Ending scene endings when the character reaches the bottom of map 1
                 if y + charHeight >= 760:
-                    # Sound effect of the body slamming on the ground
-                    sfx.playMudCollide()
-                    # The screen fades black and restarts
-                    y = y + charHeight
-                    fallingEnding = False
+                    # Count time when the character lands
+                    if landingTimer == False:
+                        landingTimer = seconds
+                        # Sound effect of the body slamming on the ground
+                        sfx.playMudCollide()
+                        # The screen fades black and restarts
+                    
+                    # If current time has passed enough seconds, restart the game
+                    if (seconds - landingTimer) > 5:
+                        landingTimer = False
+                        fallingEnding = False
 
         else:
-            if currentScreen == 0 and (y + charHeight) >= canvasHeight:
-                y = 760 - charHeight 
             drawObs()
             drawNPC()
             npcInteraction()
