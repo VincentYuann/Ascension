@@ -289,7 +289,7 @@ def verticalMove():
     else:
         # Ending scene falling has no acceleration
         if fallingEnding:
-            charNewY += 20
+            charNewY += 3
         else:
             velY += accelY 
             charNewY += velY
