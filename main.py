@@ -1153,7 +1153,7 @@ while running:
                     fadeScreen.fill((0, 0, 0))
                     
                     # If current time has passed enough seconds, restart the game
-                    if (seconds - landingTimer) > 4:
+                    if (seconds - landingTimer) > 5:
                         landingTimer = None
                         fallingEnding = False
                         
@@ -1169,7 +1169,7 @@ while running:
                             screen.blit(floor, floorRect)
                             screen.blit(fadeScreen, (0, 0))
                             pygame.display.update()
-                            pygame.time.delay(10)
+                            pygame.time.delay(15)
                     else:     
                         # Fade in the black screen when the character lands on the ground
                         for alpha in range (0, 255):
@@ -1185,6 +1185,7 @@ while running:
                             screen.blit(fadeScreen, (0, 0))
                             pygame.display.update()
                             pygame.time.delay(10)
+                        pygame.time.delay(4000)
         else:
             drawObs()
             drawNPC()
