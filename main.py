@@ -38,7 +38,7 @@ bounceCount = 0
 
 # ending setting
 fallingEnding = False
-landingTimer = False
+landingTimer = None
 
 # ---------------------------------------------------------------------- TIMER
 def timer():
@@ -1111,6 +1111,7 @@ while running:
         verticalMove()
         calculateHorizontalDirection()
         character = pygame.Rect(x, y, charWidth, charHeight)
+        playerAnimation()
         
         if currentScreen == 4:
             #if colliderate:
@@ -1129,6 +1130,8 @@ while running:
                 screen.blit(gateClose, gateRect) # If ending is true, close the gate and let the character fall
             else:
                 screen.blit(gateOpen, gateRect) # If ending isn't triggered, keep the gate open
+            
+            playerAnimation()
                   
         # Falling scene disables obstacle and NPC interactions with the character
         if fallingEnding:
@@ -1140,25 +1143,52 @@ while running:
                 # Ending scene endings when the character reaches the bottom of map 1
                 if y + charHeight >= 760:
                     # Count time when the character lands
-                    if landingTimer == False:
+                    if landingTimer == None:
                         landingTimer = seconds
                         # Sound effect of the body slamming on the ground
                         sfx.playMudCollide()
                     
+                    # Make a black screen
+                    fadeScreen = pygame.Surface((canvasWidth, canvasHeight), pygame.SRCALPHA)
+                    fadeScreen.fill((0, 0, 0))
+                    
                     # If current time has passed enough seconds, restart the game
-                    if (seconds - landingTimer) > 5:
-                        landingTimer = False
+                    if (seconds - landingTimer) > 4:
+                        landingTimer = None
                         fallingEnding = False
-                    else:
-                        # The screen fades black upon falling
-                        pass
-
+                        
+                        for alpha in range (255, -1, -1): # Range(start, end, step) -1 step means subtracting
+                            fadeScreen.set_alpha(alpha)
+                            updateScreen()
+                            timer()
+                            updatePrevXLocation()
+                            horizontalMove()
+                            verticalMove()
+                            calculateHorizontalDirection()
+                            playerAnimation()
+                            screen.blit(floor, floorRect)
+                            screen.blit(fadeScreen, (0, 0))
+                            pygame.display.update()
+                            pygame.time.delay(10)
+                    else:     
+                        # Fade in the black screen when the character lands on the ground
+                        for alpha in range (0, 255):
+                            fadeScreen.set_alpha(alpha)
+                            updateScreen()
+                            timer()
+                            updatePrevXLocation()
+                            horizontalMove()
+                            verticalMove()
+                            calculateHorizontalDirection()
+                            playerAnimation()
+                            screen.blit(floor, floorRect)
+                            screen.blit(fadeScreen, (0, 0))
+                            pygame.display.update()
+                            pygame.time.delay(10)
         else:
             drawObs()
             drawNPC()
             npcInteraction()
-
-        playerAnimation()
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
