@@ -5,6 +5,7 @@ pygame.init()
 pygame.mixer.init()
 music = Music()
 sfx = SFX()
+gamePaused = False
 
 # screen settings
 pygame.display.set_caption('Ascension')
@@ -12,7 +13,7 @@ canvasWidth, canvasHeight = 600.0, 800.0
 screen = pygame.display.set_mode((canvasWidth, canvasHeight))
 
 # fps setting
-tickSpeed = 80
+tickSpeed = 60
 clock = pygame.time.Clock()
 startTimer = True
 
@@ -139,7 +140,7 @@ move3 = Text('Reach the edge of a map to move to the next area.', 60, 500, (250,
 
 # handles events (pressing and releasing keys)
 def eventHandler():
-    global talkingToNPC, running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked
+    global talkingToNPC, running, jumpingPower, jumping, velY, falling, buttonStart_clicked, buttonExit_clicked, gamePaused
                 
     # detects which events are occuring
     for event in pygame.event.get():
@@ -153,26 +154,31 @@ def eventHandler():
                 buttonStart_clicked = True  # Button Start has been clicked
             elif buttonExit.is_pressed(event.pos):
                 buttonExit_clicked = True # Button Exit has been clicked
-         
-        if falling == False: 
-            # starts the jump charging when space is pressed
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE and not jumping:
-                    jumpingPower = 3
-       
-            # jumps when space is released
-            if event.type == pygame.KEYUP and not jumping:
-                if event.key == pygame.K_SPACE:
-                    jumping = True
-                    velY  = jumpingPower
-                    jumpingPower = 3
-                    sfx.playJump()
-                    
-        # during dialogue, press space to unpause the game    
-        if talkingToNPC:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE:
-                    talkingToNPC = False
+        
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_p:
+                gamePaused = not gamePaused
+        
+        if not gamePaused:
+            if falling == False: 
+                # starts the jump charging when space is pressed
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE and not jumping:
+                        jumpingPower = 3
+           
+                # jumps when space is released
+                if event.type == pygame.KEYUP and not jumping:
+                    if event.key == pygame.K_SPACE:
+                        jumping = True
+                        velY  = jumpingPower
+                        jumpingPower = 3
+                        sfx.playJump()
+                        
+            # during dialogue, press space to unpause the game    
+            if talkingToNPC:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        talkingToNPC = False
                     
 # ---------------------------------------------------------------------- CHARACTER MECHANICS
                 
@@ -570,14 +576,14 @@ def storeStaticObs() :
         staticObsList[0].append(obs)
     
     # map 2
-    # L shape obstacles (land of them!)
+    # L shape obstacles
     m2o1 = staticObs(170,770,120,30,"images/brick1.png") 
     m2o2 = staticObs(300,620,40,180,"images/brickLong1.png")
     # other statics
     m2o3 = staticObs(180,440,150,30,"images/brick1.png") 
     m2o4 = staticObs(200,0,30,250,"images/brickLong1.png") # hanging rectangle
     m2o5 = staticObs(460,80,20,25,"images/brick1.png") # little square
-    m2o6 = staticObs(0,60,100,30,"images/brick1.png")
+    m2o6 = staticObs(0,75,100,30,"images/brick1.png")
     # roof
     m2o7 = staticObs(200,0,400,5,"images/brickRoof.png")
 
@@ -1099,97 +1105,108 @@ while running:
 
     # If the button was clicked, continue with game logic
     if buttonStart_clicked:
-        # clear screen and redraw character at new position
-        if startTimer == True:
-            startTick = pygame.time.get_ticks()
-            startTimer = False
+        if not gamePaused:
+            # clear screen and redraw character at new position
+            if startTimer == True:
+                startTick = pygame.time.get_ticks()
+                startTimer = False
 
-        updateScreen()
-        timer()
-        updatePrevXLocation()
-        horizontalMove()
-        verticalMove()
-        calculateHorizontalDirection()
-        character = pygame.Rect(x, y, charWidth, charHeight)
-        playerAnimation()
-        
-        if currentScreen == 4:
-            #if colliderate:
-            gateRect = pygame.Rect(0, 0, 240, 290)
-            gateRect.center = (300, 230) # Reposition the rect from its center
-            gate = pygame.image.load("images/gate.png").convert_alpha()
-            gateOpen = pygame.transform.scale(gate.subsurface(0, 0, 360, 320), gateRect.size)
-            gateClose = pygame.transform.scale(gate.subsurface(0, 360, 360, 320), gateRect.size)
-            
-            # See if the character touches the gate
-            if gateRect.colliderect(character):
-                fallingEnding = True
-            
-            # Activate ending
-            if fallingEnding: 
-                screen.blit(gateClose, gateRect) # If ending is true, close the gate and let the character fall
-            else:
-                screen.blit(gateOpen, gateRect) # If ending isn't triggered, keep the gate open
-            
+            updateScreen()
+            timer()
+            updatePrevXLocation()
+            verticalMove()
+            horizontalMove()
+            calculateHorizontalDirection()
+            character = pygame.Rect(x, y, charWidth, charHeight)
             playerAnimation()
-                  
-        # Falling scene disables obstacle and NPC interactions with the character
-        if fallingEnding:
-            if currentScreen == 0:
-                floor = pygame.transform.scale(pygame.image.load("images/platform3.png").convert_alpha(), (600, 40))
-                floorRect = gate.get_rect(topleft = (0, 760))
-                screen.blit(floor, floorRect)
+        
+            if currentScreen == 4:
+                #if colliderate:
+                gateRect = pygame.Rect(0, 0, 240, 290)
+                gateRect.center = (300, 230) # Reposition the rect from its center
+                gate = pygame.image.load("images/gate.png").convert_alpha()
+                gateOpen = pygame.transform.scale(gate.subsurface(0, 0, 360, 320), gateRect.size)
+                gateClose = pygame.transform.scale(gate.subsurface(0, 360, 360, 320), gateRect.size)
                 
-                # Ending scene endings when the character reaches the bottom of map 1
-                if y + charHeight >= 760:
-                    # Count time when the character lands
-                    if landingTimer == None:
-                        landingTimer = seconds
-                        # Sound effect of the body slamming on the ground
-                        sfx.playMudCollide()
+                # See if the character touches the gate
+                if gateRect.colliderect(character):
+                    fallingEnding = True
+                
+                # Activate ending
+                if fallingEnding: 
+                    screen.blit(gateClose, gateRect) # If ending is true, close the gate and let the character fall
+                else:
+                    screen.blit(gateOpen, gateRect) # If ending isn't triggered, keep the gate open
+                
+                playerAnimation()
+                  
+            # Falling scene disables obstacle and NPC interactions with the character
+            if fallingEnding:
+                if currentScreen == 0:
+                    floor = pygame.transform.scale(pygame.image.load("images/platform3.png").convert_alpha(), (600, 40))
+                    floorRect = gate.get_rect(topleft = (0, 760))
+                    screen.blit(floor, floorRect)
                     
-                    # Make a black screen
-                    fadeScreen = pygame.Surface((canvasWidth, canvasHeight), pygame.SRCALPHA)
-                    fadeScreen.fill((0, 0, 0))
-                    
-                    # If current time has passed enough seconds, restart the game
-                    if (seconds - landingTimer) > 5:
-                        landingTimer = None
-                        fallingEnding = False
+                    # Ending scene endings when the character reaches the bottom of map 1
+                    if y + charHeight >= 760:
+                        # Count time when the character lands
+                        if landingTimer == None:
+                            landingTimer = seconds
+                            # Sound effect of the body slamming on the ground
+                            sfx.playMudCollide()
                         
-                        for alpha in range (255, -1, -1): # Range(start, end, step) -1 step means subtracting
-                            fadeScreen.set_alpha(alpha)
-                            updateScreen()
-                            timer()
-                            updatePrevXLocation()
-                            horizontalMove()
-                            verticalMove()
-                            calculateHorizontalDirection()
-                            playerAnimation()
-                            screen.blit(floor, floorRect)
-                            screen.blit(fadeScreen, (0, 0))
-                            pygame.display.update()
-                            pygame.time.delay(15)
-                    else:     
-                        # Fade in the black screen when the character lands on the ground
-                        for alpha in range (0, 255):
-                            fadeScreen.set_alpha(alpha)
-                            updateScreen()
-                            timer()
-                            updatePrevXLocation()
-                            horizontalMove()
-                            verticalMove()
-                            calculateHorizontalDirection()
-                            playerAnimation()
-                            screen.blit(floor, floorRect)
-                            screen.blit(fadeScreen, (0, 0))
-                            pygame.display.update()
-                            pygame.time.delay(10)
-                        pygame.time.delay(4000)
-        else:
-            drawObs()
-            drawNPC()
-            npcInteraction()
+                        # Make a black screen
+                        fadeScreen = pygame.Surface((canvasWidth, canvasHeight), pygame.SRCALPHA)
+                        fadeScreen.fill((0, 0, 0))
+                        
+                        # If current time has passed enough seconds, restart the game
+                        if (seconds - landingTimer) > 5:
+                            landingTimer = None
+                            fallingEnding = False
+                            
+                            for alpha in range (255, -1, -1): # Range(start, end, step) -1 step means subtracting
+                                fadeScreen.set_alpha(alpha)
+                                updateScreen()
+                                timer()
+                                updatePrevXLocation()
+                                verticalMove()
+                                horizontalMove()
+                                calculateHorizontalDirection()
+                                playerAnimation()
+                                screen.blit(floor, floorRect)
+                                screen.blit(fadeScreen, (0, 0))
+                                pygame.display.update()
+                                pygame.time.delay(15)
+                        else:     
+                            # Fade in the black screen when the character lands on the ground
+                            for alpha in range (0, 255):
+                                fadeScreen.set_alpha(alpha)
+                                updateScreen()
+                                timer()
+                                updatePrevXLocation()
+                                verticalMove()
+                                horizontalMove()
+                                calculateHorizontalDirection()
+                                playerAnimation()
+                                screen.blit(floor, floorRect)
+                                screen.blit(fadeScreen, (0, 0))
+                                pygame.display.update()
+                                pygame.time.delay(10)
+                            pygame.time.delay(4000)
+            else:
+                drawObs()
+                drawNPC()
+                npcInteraction()
+                
+        if gamePaused:
+            overlay = pygame.Surface((canvasWidth, canvasHeight), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 128)) 
+            screen.blit(overlay, (0,0))
+
+            pauseFont = pygame.font.Font("freesansbold.ttf", 60)
+            pauseTextSurface = pauseFont.render("PAUSED", True, (255, 255, 255))
+            pauseTextRect = pauseTextSurface.get_rect(center=(canvasWidth / 2, canvasHeight / 2))
+            screen.blit(pauseTextSurface, pauseTextRect)
         
     # Only draw the button if it hasn't been clicked
     if not buttonStart_clicked:
