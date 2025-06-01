@@ -43,7 +43,7 @@ class DialogueBox:
                 line = word # start a new line with the current word
                 
         if line:
-            lines.append(line) # ddd the last line
+            lines.append(line) # add the last line
 
         return lines
     
