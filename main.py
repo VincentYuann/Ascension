@@ -96,8 +96,8 @@ button_font = pygame.font.Font("freesansbold.ttf", 30)
 color = (0, 0, 0)
 text_color = (255, 255, 255)
 
-buttonStart = Button(200, 550, 200, 50, color, 'Play', button_font, text_color, alpha = 30, radius = 100)
-buttonExit = Button(200, 610, 200, 50, color, 'Exit', button_font, text_color, alpha = 30, radius = 100)
+buttonStart = Button(200, 580, 200, 50, color, 'Play', button_font, text_color, alpha = 30, radius = 100)
+buttonExit = Button(200, 640, 200, 50, color, 'Exit', button_font, text_color, alpha = 30, radius = 100)
 
 buttonStart_clicked = False  # Track if button is clicked
 buttonExit_clicked = False  # Track if button is clicked
@@ -133,7 +133,8 @@ moveShadow = Text('How to Move', 55, 405, (203, 125, 112), 14)
 move = Text('How to Move', 60, 410, (250, 250, 250), 14)
 move1 = Text('Use the left/right arrow keys or WASD to walk.', 60, 440, (250, 250, 250), 14)
 move2 = Text('Use the space bar to jump.', 60, 470, (250, 250, 250), 14)
-move3 = Text('Reach the edge of a map to move to the next area.', 60, 500, (250, 250, 250), 14)
+move3 = Text('Use the P key to pause the game.', 60, 500, (250, 250, 250), 14)
+move4 = Text('Reach the edge of a map to move to the next area.', 60, 530, (250, 250, 250), 14)
 
 
 # -------------------------------------------------------------- EVENT HANDLER
@@ -1232,6 +1233,7 @@ while running:
         move1.draw(screen)
         move2.draw(screen)
         move3.draw(screen)
+        move4.draw(screen)
         
         # Makes a clicking sound when the mouse is covering on the menu buttons
         clickSound = pygame.mixer.Sound("audios/clickSound.wav")
