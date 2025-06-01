@@ -640,24 +640,24 @@ def storeMovingObs():
     # make obstacles with the following arguments:
     # (initialX, initialY, width, height, color, speed, finalX, finalY, image path)
     
-    obs1 = movingObs(200,100,50,20,"red", 1, 200, 300, 'images/rock1.png')
+    obs1 = movingObs(200,100,40,40,"clear", 1, 200, 300, 'characters/imp.png')
     screen0MovingObsList = [obs1]
     for obs in screen0MovingObsList:
         movingObsList[0].append(obs)
     
     # map 2
-    m2mo1 = movingObs(400,650,50,50,"black", 1.5, 500, 380, 'images/brick1.png')
-    m2mo2 = movingObs(100,200,50,50,"black", 1.5, 100, 450, 'images/brick1.png')
+    m2mo1 = movingObs(400,650,70,35,"clear", 1.5, 500, 380, 'characters/crawler.png')
+    m2mo2 = movingObs(100,200,70,35,"clear", 1.5, 100, 450, 'characters/crawler.png')
     screen1MovingObsList = [m2mo1, m2mo2]
     for obs in screen1MovingObsList:
         movingObsList[1].append(obs)
      
     # map 3
-    m3mo1 = movingObs(200,100,25,50,"clear", 1, 225, 400, 'images/sandBlock.png')
-    m3mo2 = movingObs(200,175,25,50,"red", 1, 500, 175, 'images/sandBlock.png')
-    m3mo3 = movingObs(100,700,150,25,"red", 2, 400, 700, 'images/sandBlock.png')
-    m3mo4 = movingObs(70,600,25,50,"red", 0.5, 500, 700, 'images/sandBlock.png')
-    m3mo5 = movingObs(200,200,100,25,"red", 3, 500, 200, 'images/sandBlock.png')
+    m3mo1 = movingObs(200,100,60,50,"clear", 1, 225, 400, 'characters/beetles.png')
+    m3mo2 = movingObs(200,175,36,30,"clear", 1, 500, 175, 'characters/beetles.png')
+    m3mo3 = movingObs(100,700,150,25,"clear", 2, 400, 700, 'images/sandBlock.png')
+    m3mo4 = movingObs(70,600,48,40,"clear", 0.5, 500, 700, 'characters/beetles.png')
+    m3mo5 = movingObs(200,200,100,25,"clear", 3, 500, 200, 'images/sandBlock.png')
     
     # automates adding obstacles for map 3
     m3objExists = True
@@ -672,7 +672,7 @@ def storeMovingObs():
     
     # map 4
     one = movingObs(400,400,70,70,"clear", 3.5, 450, 400, 'characters/griffin2.png')
-    two = movingObs(470,700,70,70,"clear", 3.5, 520, 750, 'characters/griffin.png')
+    two = movingObs(470,700,60,60,"clear", 3.5, 520, 750, 'characters/griffin2.png')
     screen3MovingObsList = [one, two]
     for obs in screen3MovingObsList:
         movingObsList[3].append(obs)
