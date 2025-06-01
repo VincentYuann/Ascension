@@ -254,7 +254,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 4
+currentScreen = 1
 maxScreens = 4
 
 # applies jumping and gravity
