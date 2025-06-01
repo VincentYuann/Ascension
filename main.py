@@ -254,7 +254,7 @@ def horizontalCollisions(newChar):
         
     return False
 
-currentScreen = 4
+currentScreen = 0
 maxScreens = 4
 
 # applies jumping and gravity
@@ -1121,33 +1121,14 @@ while running:
             character = pygame.Rect(x, y, charWidth, charHeight)
             playerAnimation()
 
-        if currentScreen == 4:
-            #if colliderate:
-            gateRect = pygame.Rect(0, 0, 240, 290)
-            gateRect.center = (300, 230) # Reposition the rect from its center
-            gate = pygame.image.load("images/gate.png").convert_alpha()
-            gateOpen = pygame.transform.scale(gate.subsurface(0, 0, 360, 320), gateRect.size)
-            gateClose = pygame.transform.scale(gate.subsurface(0, 360, 360, 320), gateRect.size)
-            
-            # See if the character touches the gate
-            if gateRect.colliderect(character):
-                fallingEnding = True
-            
-            # Activate ending
-            if fallingEnding: 
-                screen.blit(gateClose, gateRect) # If ending is true, close the gate and let the character fall
-            else:
-                screen.blit(gateOpen, gateRect) # If ending isn't triggered, keep the gate open
-                  
-        # Falling scene disables obstacle and NPC interactions with the character
-        if fallingEnding:
-            if currentScreen == 4 or currentScreen == 3 or currentScreen == 2 or currentScreen == 1 or currentScreen == 0:
-                endingCredit.update()
-                endingCredit.draw()
-            if currentScreen == 0:
-                floor = pygame.transform.scale(pygame.image.load("images/platform3.png").convert_alpha(), (600, 40))
-                floorRect = gate.get_rect(topleft = (0, 760))
-                screen.blit(floor, floorRect)
+            if currentScreen == 4:
+                #if colliderate:
+                gateRect = pygame.Rect(0, 0, 240, 290)
+                gateRect.center = (300, 230) # Reposition the rect from its center
+                gate = pygame.image.load("images/gate.png").convert_alpha()
+                gateOpen = pygame.transform.scale(gate.subsurface(0, 0, 360, 320), gateRect.size)
+                gateClose = pygame.transform.scale(gate.subsurface(0, 360, 360, 320), gateRect.size)
+
                 
                 # See if the character touches the gate
                 if gateRect.colliderect(character):
@@ -1163,6 +1144,10 @@ while running:
                   
             # Falling scene disables obstacle and NPC interactions with the character
             if fallingEnding:
+                
+                if currentScreen == 4 or currentScreen == 3 or currentScreen == 2 or currentScreen == 1 or currentScreen == 0:
+                    endingCredit.update()
+                    endingCredit.draw()
                 if currentScreen == 0:
                     floor = pygame.transform.scale(pygame.image.load("images/platform3.png").convert_alpha(), (600, 40))
                     floorRect = gate.get_rect(topleft = (0, 760))
