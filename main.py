@@ -1095,7 +1095,7 @@ storeMovingObs()
 storeStaticObs()
 storeNPC()
 updateCollisionList()
-endingCredit = DialogueBox(screen, ' ---- Credits ----  Alvin Cheung Vincent Yuan Tim Huang Abby Li ', font, 175, 160, 20, 30)
+endingCredit = DialogueBox(screen, ' ---- Credits ----  Alvin Cheung Vincent Yuan Tim Huang Abby Li ', font, 175, 160, 20, 50)
 
 # ---------------------------------------------------------------------------------- GAME LOOP
 running = True
@@ -1144,7 +1144,6 @@ while running:
             if currentScreen == 4 or currentScreen == 3 or currentScreen == 2 or currentScreen == 1 or currentScreen == 0:
                 endingCredit.update()
                 endingCredit.draw()
-                print(1)
             if currentScreen == 0:
                 floor = pygame.transform.scale(pygame.image.load("images/platform3.png").convert_alpha(), (600, 40))
                 floorRect = gate.get_rect(topleft = (0, 760))
