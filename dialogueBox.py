@@ -12,7 +12,7 @@ class DialogueBox:
         # the rectangle area where the dialogue box will be drawn
         self.__boxRect = pygame.Rect(
             (surface.get_width() - width) // 2,
-            surface.get_height() - height - 600,
+            surface.get_height() - height - 400,
             width,
             height
         )
