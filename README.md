@@ -24,8 +24,8 @@
 - **Foddian Gameplay**: No checkpoints. Falling is part of the journey.
 - **Stylized Art & Audio**: Custom sprite animation and ambient music enhance each level's mood.
 - **Map Progression**:
-  - 1. The Abyss — forgotten and forsaken
-  - 2. The Rotten Veins — decaying undercity
-  - 3. The Buried Kingdom — ruins of lost glory
-  - 4. The Hollow Spires — heaven denied
-  - 5. The Eternal Fall — all progress erased
+  1. The Abyss — forgotten and forsaken
+  2. The Rotten Veins — decaying undercity
+  3. The Buried Kingdom — ruins of lost glory
+  4. The Hollow Spires — heaven denied
+  5. The Eternal Fall — all progress erased
