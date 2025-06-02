@@ -1,8 +1,8 @@
-## How to Play
+### 🎮 How to Play
 
 - **Goal**: Climb from the Abyss to the Hollow Spires, recovering your memories through NPCs and fragments. But no matter how high you climb, the cycle begins again.
 
-### Controls
+### 🔧 Controls
 
 - **Move Left / Right**: A / D or ← / → (arrow keys)
 - **Jump**: Hold and release the spacebar
@@ -11,14 +11,14 @@
 - **Interact with NPCs**: Walk up to them — they will speak automatically
 - **Dismiss NPC Dialogue**: Press the spacebar while dialogue is displayed
 
-### Gameplay Mechanics
+### 🗂️ Gameplay Mechanics
 
 - **Power Jumping**: Master timing and jump strength to scale obstacles.
 - **Platforming Precision**: Tiny ledges and moving hazards will challenge your reflexes.
 - **Fall Consequences**: There are no checkpoints — if you fall, you start over from the bottom.
 - **Narrative Clues**: NPCs share cryptic dialogue tied to your past. Collect all memory fragments across maps to reveal your story.
 
-### Core Features
+### 💡 Core Features
 
 - **Narrative-Driven Platforming**: A story of guilt and rebirth unfolds as you ascend.
 - **Foddian Gameplay**: No checkpoints. Falling is part of the journey.
