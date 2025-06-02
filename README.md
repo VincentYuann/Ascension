@@ -1,6 +1,6 @@
-## 🎮 How to Play
+## How to Play
 
-**Goal**: Climb from the Abyss to the Hollow Spires, recovering your memories through NPCs and fragments. But no matter how high you climb, the cycle begins again.
+- **Goal**: Climb from the Abyss to the Hollow Spires, recovering your memories through NPCs and fragments. But no matter how high you climb, the cycle begins again.
 
 ### Controls
 
